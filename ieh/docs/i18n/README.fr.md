@@ -2,13 +2,19 @@
 
 [简体中文](../../README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Español](README.es.md) · **Français**
 
-IEH est le nouveau nom de Workbench : c’est le même projet. Vous pouvez choisir de contribuer à un travail vérifiable et transmissible, **dans la limite du quota dont vous disposez et du budget que vous approuvez explicitement**. La participation reste désactivée tant que vous ne l’activez pas. Il n’y a ni don, ni mise en commun, ni transfert de quota. Un quota inutilisé ne garantit pas des exécutions gratuites en arrière-plan. Cet aperçu local indépendant ne remplace ni votre installation de Workbench, ni sa page d’aperçu, ni ses données.
+## Envoyez cette phrase à Dot
 
-## Installer IEH
+> Suis le guide de connexion du dépôt pour installer IEH sur cet ordinateur, connecter les six postes externes, vérifier chaque poste et me donner le résultat : https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
-Envoyez le [dépôt Infinite Evolution Harness](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) à un Dot qui y a accès. Il utilise les fichiers externes dans un environnement autorisé, sans remplacer le Dot en service ni enregistrer de module natif.
+Dot doit avoir accès au dépôt, à l’espace Linux choisi et à un hôte capable de répertorier et de lancer de vrais agents. Vous n’avez ni commande à saisir ni configuration MCP à faire. Le lancement des agents peut consommer votre quota. [Guide pour Dot (en anglais)](../ieh-connect.en.md) · [中文](../ieh-connect.zh-CN.md)
+
+L’hôte connecte d’abord le poste 6. Seul cet agent peut rattacher ses cinq collaborateurs directs. S’il manque une fonction, Dot précise laquelle et indique combien de postes ont été vérifiés. `init` enregistre seulement les paramètres. `external_verified` confirme les six tests externes, pas l’installation d’un module natif ni la présence actuelle des agents.
+
+## Configuration initiale
 
 Lors de la [configuration initiale (en chinois)](../ieh-init-parent6.zh-CN.md), IEH demande `gpt-6.3-astra` / `persistent` pour les six postes, sauf si vous choisissez un autre niveau compatible, comme `--effort ultra`. Le poste 6 répartit le travail entre les postes 1 à 5 et valide le résultat final. La configuration préserve les choix existants et ne lance aucun agent. Le niveau de raisonnement `persistent` ne réveille pas automatiquement les agents.
+
+IEH est le nouveau nom de Workbench : c’est le même projet. Vous pouvez choisir de contribuer à un travail vérifiable et transmissible, **dans la limite du quota dont vous disposez et du budget que vous approuvez explicitement**. La participation reste désactivée tant que vous ne l’activez pas. Il n’y a ni don, ni mise en commun, ni transfert de quota. Un quota inutilisé ne garantit pas des exécutions gratuites en arrière-plan. Cet aperçu local indépendant ne remplace ni votre installation de Workbench, ni sa page d’aperçu, ni ses données.
 
 ## Accès disponibles
 

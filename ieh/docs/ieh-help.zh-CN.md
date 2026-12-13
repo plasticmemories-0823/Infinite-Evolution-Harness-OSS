@@ -1,5 +1,7 @@
 # 开始使用 IEH（原 Workbench）
 
+**第一次接入？** 把[仓库首页的那句话](../README.md)发给能访问目标 Linux 电脑和仓库的 Dot。让 Dot 按[接入手册](ieh-connect.zh-CN.md)逐席检查，不用自己输命令。接入测试不会启动你的项目。
+
 **IEH 是 Workbench 改名后的同一个外置项目。** 看帮助不会启动 Goal、调用模型或创建工位。先在安装包的 `ieh/` 目录找入口：
 
 ```sh
