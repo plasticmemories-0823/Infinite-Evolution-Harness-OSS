@@ -1,0 +1,1 @@
+{"action":"render-structured-brief-v1","artifact":"summary.md","backend":"owned-local-text","enabled":true,"schema":"ieh.owned-text-executor-registration/v1","scope":"explicit-private-local-fixture-only"}

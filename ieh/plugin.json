@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ieh",
+  "version": "0.5.1",
+  "description": "IEH (formerly Workbench): local multi-turn Goal verification, scoped seat updates, and opt-in data-only Training.",
+  "author": {
+    "name": "IEH"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Infinite Evolution Harness (IEH)",
+        "shortDescription": "Local evidence-backed Goals",
+        "longDescription": "Review local Goals and independent evidence. Local workers can pull bounded Goal turns; the preview does not start native Dot workers.",
+        "developerName": "IEH",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Show the current IEH goal and its verified checkpoints.",
+        "logo": "./assets/ieh-icon.svg",
+        "composerIcon": "./assets/ieh-icon.svg"
+      }
+    }
+  }
+}

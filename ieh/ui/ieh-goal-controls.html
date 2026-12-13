@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark"><title>目标控制预览 · IEH</title>
+<link rel="stylesheet" href="./ieh-goal-controls.css">
+<style>body{margin:0;padding:24px 16px;background:#161719;color:#ebedf2;font:16px/1.5 system-ui,sans-serif}main{max-width:42rem;margin:8vh auto}h1{font-size:22px}p{color:#b4becd}.context{font-size:14px}</style></head>
+<body><main><h1>目标控制预览</h1><p class="context">此入口默认只读。没有接入工位，不会启动任务。</p>
+<div id="controls"></div><noscript>未连接。此页不会操作目标。</noscript></main>
+<script type="module">import {mountGoalControls} from "./ieh-goal-controls.mjs";mountGoalControls(document.getElementById("controls"));</script></body></html>

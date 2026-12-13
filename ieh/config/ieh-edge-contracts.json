@@ -1,0 +1,60 @@
+{
+  "schema": "ieh.owner-edge-registry/v1",
+  "tasks": {
+    "ieh-edge-seat1-docs": {
+      "files": [
+        "ieh/README.md",
+        "ieh/docs/i18n/README.md",
+        "ieh/docs/i18n/README.en.md",
+        "ieh/docs/i18n/README.ja.md",
+        "ieh/docs/i18n/README.es.md",
+        "ieh/docs/i18n/README.fr.md"
+      ],
+      "kind": "docs",
+      "owner": "seat1"
+    },
+    "ieh-edge-seat3-help": {
+      "files": [
+        "ieh/bin/ieh-help",
+        "ieh/server/ieh_help.py",
+        "ieh/docs/ieh-help.zh-CN.md",
+        "tests/test_ieh_help.py"
+      ],
+      "kind": "help",
+      "owner": "seat3"
+    },
+    "ieh-edge-seat4-ui": {
+      "files": [
+        "ieh/ui/index.html",
+        "ieh/ui/seats.js",
+        "ieh/ui/seats.css",
+        "ieh/ui/README.md",
+        "ieh/ui/tests/wire.cjs",
+        "ieh/ui/tests/browser.py",
+        "ieh/ui/tests/publisher.py"
+      ],
+      "kind": "ui",
+      "owner": "seat4"
+    },
+    "ieh-edge-seat5-data": {
+      "files": [
+        "ieh/server/ieh_seat_feed.py",
+        "ieh/bin/ieh-seat-feed",
+        "tests/test_ieh_seat_feed.py",
+        "qa/ieh_seat_acceptance.py",
+        "ieh/docs/ieh-seat-feed.md"
+      ],
+      "kind": "data",
+      "owner": "seat5"
+    },
+    "ieh-edge-seat6-guide": {
+      "files": [
+        "ieh/docs/ieh-image-guide.zh-CN.md",
+        "ieh/server/ieh_check_image_env.py",
+        "tests/test_ieh_check_image_env.py"
+      ],
+      "kind": "guide",
+      "owner": "seat6"
+    }
+  }
+}

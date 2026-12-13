@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>工位对话 · IEH</title>
+<link href="./seats.css" rel="stylesheet">
+<script defer src="./seats.js"></script>
+</head>
+<body>
+<a class="skip" href="#workspace">跳至对话</a>
+<header class="chrome">
+  <div class="topbar">
+    <div class="brand" aria-label="Infinite Evolution Harness">
+      <svg class="mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x=".5" y=".5" width="29" height="29" rx="8"></rect><path d="M7.8 18.8 13.4 11h4.5l-5.6 7.8zm6.9 0 5.7-7.8h2.3l-5.6 7.8z"></path></svg>
+      IEH <span class="brand-full">Infinite Evolution Harness</span>
+    </div>
+    <div class="tools">
+      <span class="wire" id="connection" role="status" data-phase="locked"><i aria-hidden="true"></i><span id="connection-label">未连接</span></span>
+      <button type="button" class="help-button" id="open-help" aria-haspopup="dialog"><span aria-hidden="true" class="q">?</span>使用说明</button>
+    </div>
+  </div>
+</header>
+<div class="app">
+  <aside class="rail" aria-label="工位选择">
+    <div class="rail-heading"><h2>工位 <span>06</span></h2><button id="rail-toggle" type="button" aria-controls="seats" aria-expanded="false">展开工位列表</button></div>
+    <ul class="seats" id="seats" aria-label="6 个工位"></ul>
+    <p class="rail-foot"><span class="foot-mark" aria-hidden="true">◉</span> 仅显示获准发布的内容</p>
+  </aside>
+  <main class="chat" id="workspace" tabindex="-1">
+    <header class="chat-head"><div class="chat-title"><span class="eyebrow">工位对话</span><h1 id="seat-heading">工位 1</h1><span id="detail-status" class="detail-status" aria-live="polite">状态未知</span><span id="turn-phase" class="detail-phase" hidden></span><span id="model-detail" hidden></span></div><span id="last-confirm">尚无状态确认</span></header>
+    <div class="alerts">
+      <p id="sample-flag" class="sample" hidden>匿名演示数据 · 不是你的工位记录</p>
+      <form id="pair" class="notice" hidden><label for="view-key" id="pair-note">打开本机生成的私有查看链接，或输入查看口令。</label>
+        <div class="entry"><input id="view-key" type="password" autocomplete="off" spellcheck="false" placeholder="本机查看口令"><button class="primary" type="submit">连接</button></div></form>
+      <div class="notice recover" id="recover" hidden><span id="recover-text">连接中断，当前工作状态待确认。</span><button type="button" id="retry">重新连接</button></div>
+      <div class="mode-strip" id="mode-strip" aria-label="IEH 本机模式状态" hidden>
+        <span class="mode-goal-wrap">目标 <strong id="mode-goal">待确认</strong>
+          <small id="mode-goal-continuity" aria-live="polite" hidden></small></span>
+        <span>计划 <strong id="mode-plan" aria-live="polite">待确认</strong></span>
+        <span class="mode-training-wrap"><span id="mode-training-name">训练</span>
+          <strong id="mode-training" aria-live="polite">待确认</strong>
+          <small id="mode-training-advice" hidden title="独立本机隔离账已核对，不表示应用或发布"></small>
+        </span>
+        <span id="mode-review-wrap" hidden>审片 <strong id="mode-review" aria-live="polite">待确认</strong></span>
+      </div>
+    </div>
+    <div class="transcript-shell">
+      <section id="scroll" tabindex="0" aria-label="所选工位的对话记录">
+        <div class="content">
+          <div id="empty" class="empty"><svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true"><path d="M10 12h28v19H22l-8 6v-6h-4z"></path><path d="M17 20h13m-13 5h8"></path></svg><h2 id="empty-title">尚无可见对话</h2><p id="empty-hint">连接本机看板后，这里会显示所选工位获准发布的消息。</p></div>
+          <ol id="conversation" aria-label="工位 1 的对话"></ol>
+        </div>
+      </section>
+      <button type="button" id="jump" hidden>有新消息 · 回到底部 ↓</button>
+    </div>
+    <footer id="goal-strip" aria-label="当前工位的目标及工作时间">
+      <div class="goal-inner"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="9" cy="11" r="6.3"></circle><circle cx="9" cy="11" r="2.6"></circle><path d="m9 11 7-7m-3 .2 3.4-.6-.4 3.3"></path></svg>
+        <div class="goal-data"><span class="goal-k">目标模式：</span><span id="goal-text">尚无可见目标</span><span class="clock">（<span id="work-time-label">工作时间</span> <time id="work-time">待确认</time>）</span><span class="clock" id="goal-elapsed" hidden></span></div>
+      </div>
+    </footer>
+    <noscript>请开启 JavaScript 以查看授权的对话。</noscript>
+    <p aria-live="polite" aria-atomic="true" class="sr" id="updates"></p>
+  </main>
+</div>
+<dialog id="help" aria-labelledby="help-title">
+  <div class="dialog-head"><div><p class="eyebrow">IEH <span aria-hidden="true">/</span> HELP</p><h2 id="help-title">使用说明</h2></div><button type="button" id="close-help" aria-label="关闭使用说明">关闭</button></div>
+  <div class="dialog-body">
+    <p>这个页面只读，不会启动工位，也不会消耗模型额度。状态取自授权来源的回执；对话、浏览器连接和模型配置都不能代替回执。</p>
+    <h3>怎么读看板</h3>
+    <ul><li>“工作中”只表示同一操作的可信开工回执仍有效。待领取和已领待回执都还不能确认开工；阻塞待对账不等于正在运行。“最后一次已验收”只说明历史。</li>
+    <li>点击工位切换对话，向上滚动可看获准展示的早前消息；新回复不会打断阅读。断线或口令失效会先清除旧内容。</li></ul>
+    <p>底栏依可信阶段显示入队、领取或开工后过去多久，这是墙上时钟，不是模型耗时或全程工作证明。缺少可信计时就显示未知；目标经过时间单独显示。0 的进度查询同样只读，不联系或唤醒工位。</p><h3>第一次使用 IEH</h3><p>在插件目录下运行以下命令。只有你主动运行 <code>start</code> 才会记录首次引导；它不会启动模型。</p>
+    <pre><code>./bin/ieh-help --json --state &quot;$IEH_STATE&quot; start --offline</code></pre>
+    <p>将 <code>IEH_STATE</code> 设为你的 IEH 私有状态目录。随时可运行 <code>./bin/ieh-help help</code> 再次查看说明。</p>
+    <button type="button" id="manual-open" aria-expanded="false" aria-controls="manual">查看完整中文说明书</button>
+    <div id="manual" hidden></div>
+  </div>
+</dialog>
+</body></html>

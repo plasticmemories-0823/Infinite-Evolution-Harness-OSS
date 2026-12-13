@@ -1,0 +1,31 @@
+{
+  "browser_report_sha256": "5e1ee938642f1fbc46cb138db92221879060cb8f44d1b38e62915f0cd2337492",
+  "data_commit": "7ac3b91445193b04e52fe3fc0f69bf97fb4f4381",
+  "help_commit": "eb4441cef30b0e23236e809a88393ffc9f324c22",
+  "observations": {
+    "disconnect_clear": true,
+    "goal_strip": true,
+    "late_unknown": true,
+    "live_clock": true,
+    "narrow_no_overflow": true,
+    "paused_clock": true,
+    "six_seats": true,
+    "stale_unknown": true,
+    "verbatim_conversation": true,
+    "viewer_revoke": true,
+    "withdraw_clear": true
+  },
+  "observed_utc_ms": 1796833894707,
+  "schema": "ieh.edge-ui-witness/v1",
+  "status": "observed",
+  "tested_file_sha256": {
+    "ieh/ui/README.md": "87eed9f8b4f572a294aeaa6256eb7086ad7b1a7e58df4b0265b9f344e9c2c7da",
+    "ieh/ui/index.html": "637f9af391517f0748d18d9ec918adc4c929d627af2d6ad16752901f86420cbd",
+    "ieh/ui/seats.css": "8e6f21472d83d3c2f5ba30dad20db70dae4fff3c5df2d91e8c493cc6fc0c204b",
+    "ieh/ui/seats.js": "ddabf2982a3a4375bc4bdc31ab04976653f6824879854ac135cdcf50ab6c143e",
+    "ieh/ui/tests/browser.py": "be7b9bba2c566936057eb30fcc787a4198c01e8c22b678dc49cb41e973d4dced",
+    "ieh/ui/tests/publisher.py": "e8c60a81e7ee762cee31084b942d7f12ca4fa7a38b939786f0ea6b66855820aa",
+    "ieh/ui/tests/wire.cjs": "c8b4b29bd24cf912d067288741f456db477f8c189a8b2f314b5c1ca4831dd652"
+  },
+  "ui_commit": "fa9a7685e18197aa3e734e010504163299abb24d"
+}

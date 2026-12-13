@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd -P)
+exec python3 -I -B "$root/server/ieh_parent6_chat0.py" "$@"

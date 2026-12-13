@@ -1,0 +1,27 @@
+{
+  "schema": "ieh.format-oracle/v1",
+  "calibration": [
+    {
+      "id":"layout_rules",
+      "source_json":"{\"zebra\":true,\"columns\":[{\"width\":42,\"name\":\"summary\"}],\"accent\":\"纸白\"}",
+      "canonical_text":"{\n  \"accent\": \"纸白\",\n  \"columns\": [\n    {\n      \"name\": \"summary\",\n      \"width\": 42\n    }\n  ],\n  \"zebra\": true\n}\n"
+    },
+    {
+      "id":"export_settings",
+      "source_json":"{\"suffix\":null,\"retries\":2,\"options\":{\"zipped\":false,\"color\":\"slate\"}}",
+      "canonical_text":"{\n  \"options\": {\n    \"color\": \"slate\",\n    \"zipped\": false\n  },\n  \"retries\": 2,\n  \"suffix\": null\n}\n"
+    }
+  ],
+  "holdout": [
+    {
+      "id":"inventory_config",
+      "source_json":"{\"regions\":[{\"zone\":\"西区\",\"enabled\":true},{\"zone\":\"east\",\"enabled\":false}],\"owner\":null,\"defaults\":{\"ports\":[80,443],\"note\":\"引号：\\\"样本\\\"\"}}",
+      "canonical_text":"{\n  \"defaults\": {\n    \"note\": \"引号：\\\"样本\\\"\",\n    \"ports\": [\n      80,\n      443\n    ]\n  },\n  \"owner\": null,\n  \"regions\": [\n    {\n      \"enabled\": true,\n      \"zone\": \"西区\"\n    },\n    {\n      \"enabled\": false,\n      \"zone\": \"east\"\n    }\n  ]\n}\n"
+    },
+    {
+      "id":"reading_preferences",
+      "source_json":"{\"theme\":\"light\",\"tabWidth\":2,\"quick\":{\"wrap\":true,\"min\":0,\"max\":9},\"empty\":{}}",
+      "canonical_text":"{\n  \"empty\": {},\n  \"quick\": {\n    \"max\": 9,\n    \"min\": 0,\n    \"wrap\": true\n  },\n  \"tabWidth\": 2,\n  \"theme\": \"light\"\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema": "ieh.config/v1",
+  "requested_model": "gpt-6.3-astra",
+  "requested_effort": "persistent",
+  "seats": 6,
+  "goal_seconds": 300,
+  "training_max_attempts": 4,
+  "training_seconds": 180
+}

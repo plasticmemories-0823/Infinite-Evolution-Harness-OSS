@@ -1,0 +1,33 @@
+{
+  "catalog_sha256": "b26abaf27bf1f93cfb1b9251782ecb1de73f3473c3eb2b4365a6b742f05a04a3",
+  "code_library_tree": "4fe77efb3e5e24ccf78c18030deff641a7db1c15",
+  "distribution_commit": "28bded99a99c567193bb25825236ffaade39c2fa",
+  "modules": {
+    "job-backend": {
+      "file": "modules/job-backend/module.json",
+      "public_upstream": [
+        {
+          "commit": "302fb8ed8c4894ee7b419f91a22ec53b236fe50c",
+          "license": "MIT",
+          "repo": "https://github.com/coleifer/huey",
+          "reuse": "reference"
+        }
+      ],
+      "sha256": "fb2f5e5b120a7777c95530cf3c509dd0541053ed2f0d09f7df425f606359e008"
+    },
+    "live-frontend": {
+      "file": "modules/live-frontend/module.json",
+      "public_upstream": [
+        {
+          "commit": "4b9a719e2427aa31d75113314464580a9dc6697f",
+          "license": "MIT",
+          "repo": "https://github.com/rexxars/eventsource-parser",
+          "reuse": "adapted"
+        }
+      ],
+      "sha256": "efe8a41fcbd2c4237f5e038ae82598f0cc8d06e53f5e7e2b3ce20ca5fd99ed40"
+    }
+  },
+  "schema": "ieh.knowledge-pins/v1",
+  "snapshot_commit": "16b9f9af2ccfdd6ac25609c0c06f6b8291c14911"
+}

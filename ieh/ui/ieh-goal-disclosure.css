@@ -1,0 +1,31 @@
+/* Optional disclosure is bounded to the existing reader footer's content width. */
+.ieh-gd-mount{width:min(790px,calc(100% - 56px));margin:2px auto 0;min-width:0}
+.ieh-gd-panel{min-width:0}
+.ieh-gd-toggle{
+  list-style:none;display:flex;align-items:center;justify-content:space-between;gap:9px;
+  width:max-content;max-width:100%;min-height:32px;margin-left:auto;padding:3px 9px;
+  border:1px solid transparent;border-radius:6px;color:var(--muted,#b4becd);
+  font:12px/1.35 system-ui,sans-serif;cursor:pointer;
+}
+.ieh-gd-toggle::-webkit-details-marker{display:none}
+.ieh-gd-toggle::after{content:"";width:6px;height:6px;border-block-end:1.5px solid currentColor;
+  border-inline-end:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.ieh-gd-panel[open]>.ieh-gd-toggle::after{transform:translateY(1px) rotate(225deg)}
+.ieh-gd-toggle:hover{background:var(--active,#242629);color:var(--ink,#f2f2f1)}
+.ieh-gd-toggle:focus-visible{outline:2px solid #9fc8ff;outline-offset:2px}
+.ieh-gd-body{padding-top:3px;min-width:0}
+.ieh-gd-panel:not([open])>.ieh-gd-body{display:none}
+@media(max-width:780px){.ieh-gd-mount{width:calc(100% - 32px)}}
+@media(max-width:610px){
+  .ieh-gd-mount{width:calc(100% - 24px)}
+  .ieh-gd-toggle{min-height:44px}
+  /* Prevent an oversized first frame during native toggle/observer scheduling. JS
+     also closes the details to remove the hidden contents from keyboard navigation. */
+  .app:has(.rail[data-expanded=true]) .ieh-gd-body{display:none}
+}
+@media(max-width:610px) and (max-height:680px){
+  /* When the optional footer is present, reserve space for the conversation on
+     short screens without dropping any seats; this is the existing scroll rail. */
+  .app:has(.ieh-gd-mount) .rail[data-expanded=true] .seats{max-height:24vh;max-height:24dvh}
+  .ieh-gd-body{max-height:26vh;max-height:26dvh;overflow-y:auto;overscroll-behavior:contain}
+}
