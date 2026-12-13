@@ -10,8 +10,8 @@
     {
       "mode": "0o644",
       "path": "README.md",
-      "sha256": "764227c2acb062e669c8ab7520bc74b52b0cf8a67fe79432a959ffbd9f986f2b",
-      "size": 6632
+      "sha256": "1ef5a29832b797a5b796e306f6c3e922f390bb95751613b1d1d81718f8e15834",
+      "size": 7502
     },
     {
       "mode": "0o644",
@@ -42,6 +42,18 @@
       "path": "bin/ieh-chat0",
       "sha256": "4ab7ac447e6b55907a5d96ce5a2d0223e595792fe80140106f3a8201796d3746",
       "size": 136
+    },
+    {
+      "mode": "0o755",
+      "path": "bin/ieh-connect",
+      "sha256": "a81bc353cc89de0142757a3c430337c5f7f433de5378536b86e2997585ceb163",
+      "size": 214
+    },
+    {
+      "mode": "0o755",
+      "path": "bin/ieh-connected-goal",
+      "sha256": "c2bfa16d6b3f167b78653b2e70de3cb4a7f53f9c6fff510417921e3fd8770140",
+      "size": 149
     },
     {
       "mode": "0o755",
@@ -340,26 +352,26 @@
     {
       "mode": "0o644",
       "path": "docs/i18n/README.en.md",
-      "sha256": "1159db8bf9c35925da9318fc73f584d1d07d8a551e397470d58b7b0054c06468",
-      "size": 16250
+      "sha256": "dc1d952c58ce95113d3d78b3be0e00d6eabb2b371965bfd5dbbe2ad73a6952ac",
+      "size": 16890
     },
     {
       "mode": "0o644",
       "path": "docs/i18n/README.es.md",
-      "sha256": "adaa2b5f332de31cad2c3aaeac17027af0445cab763fd7b0177b4f241a76da39",
-      "size": 16958
+      "sha256": "8a3a333fffe35036081f80fac2cd73c5b8c132d1a0450a2489c9a7f2fb9a0c98",
+      "size": 17652
     },
     {
       "mode": "0o644",
       "path": "docs/i18n/README.fr.md",
-      "sha256": "f5a34da0975e63f8f7c8e82c6c5539445abc1bff589ab0b3ad50f2e8c8370553",
-      "size": 17998
+      "sha256": "753cfcc7568264f089a577eea2066c18a3a259a8ac01d11c984022524243a38d",
+      "size": 18719
     },
     {
       "mode": "0o644",
       "path": "docs/i18n/README.ja.md",
-      "sha256": "e95f80aab9528ce85fc38886ff9349180e389d27e1f6f1a13645caa26739e469",
-      "size": 18593
+      "sha256": "4c57f702baa858e520ab9c98ef54f1072ebadce457e32dc8060528399a6bc613",
+      "size": 19478
     },
     {
       "mode": "0o644",
@@ -396,6 +408,24 @@
       "path": "docs/ieh-codex-cloud-image.zh-CN.md",
       "sha256": "3908058186d8e90e3d3f54e7c29329089c21e82a54254e3fd78eba2ff68be246",
       "size": 7391
+    },
+    {
+      "mode": "0o644",
+      "path": "docs/ieh-connect.en.md",
+      "sha256": "b51655b065507f391ca5db33ce92e9a56deacb77f1ac868b3a3a2bd585c4524c",
+      "size": 14118
+    },
+    {
+      "mode": "0o644",
+      "path": "docs/ieh-connect.zh-CN.md",
+      "sha256": "fbc470479cb31d9a4c2a6b955f075a70437859a260791372fda9f59c01fbb065",
+      "size": 13022
+    },
+    {
+      "mode": "0o644",
+      "path": "docs/ieh-connected-goal.zh-CN.md",
+      "sha256": "de7d021c5eaabec15b1366211b48584df7e3f6e34596a27d449f0c0e7a359efe",
+      "size": 5455
     },
     {
       "mode": "0o644",
@@ -472,8 +502,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-help.zh-CN.md",
-      "sha256": "5fd1c85785a9bcbae654bf82ed192a2410de40513f4e6ff78a4581a24d0cbd31",
-      "size": 10250
+      "sha256": "c8dcb8d5cdee7df04bf3133ef0566ea1b9f2fe28431ebfdee9a67a6854e88c17",
+      "size": 10496
     },
     {
       "mode": "0o644",
@@ -828,6 +858,30 @@
       "path": "server/ieh_codex_cloud_image.py",
       "sha256": "dfb3e1e591b5d5a434420e79cb8c2ba9507f693cfcfa7c3264a5e9d555b97cd0",
       "size": 26380
+    },
+    {
+      "mode": "0o644",
+      "path": "server/ieh_connect.py",
+      "sha256": "7ee19778be93054ed7695e0d109f5b26d39285134c4917d13cd33d11e19f142b",
+      "size": 20911
+    },
+    {
+      "mode": "0o644",
+      "path": "server/ieh_connect_ledger.py",
+      "sha256": "8295baecea8173d97e4d0f356ca0c2f78e6bd8b72248ec9cbac48d26de853d1e",
+      "size": 14422
+    },
+    {
+      "mode": "0o644",
+      "path": "server/ieh_connect_probe.py",
+      "sha256": "d9ac996657f00dd46ae7a4ad5c26e84b78fc496fd3034527a738ff817d7864ab",
+      "size": 22564
+    },
+    {
+      "mode": "0o644",
+      "path": "server/ieh_connected_goal.py",
+      "sha256": "112f52067d1531b5bdf92d2b92488802d68e50a7147a9e0ff4bc30a7463ac25f",
+      "size": 12088
     },
     {
       "mode": "0o644",
@@ -1624,8 +1678,8 @@
     {
       "mode": "0o644",
       "path": "skills/ieh-init/SKILL.md",
-      "sha256": "76bd7e592fb38bf07830e81b14c6d79998fb9e1cd4f0e9b487e81935cb43268e",
-      "size": 3602
+      "sha256": "882b3c45a6cfd76eae414ba937afe7ae641706fb06dd5b7848ae36a5ba4f2f63",
+      "size": 7695
     },
     {
       "mode": "0o644",
@@ -1656,6 +1710,36 @@
       "path": "tests/test_ieh_chat0_status_clarity.py",
       "sha256": "cc537e396e1af01c5382fafa43ff860c76e6feddb55621225defe8040228348f",
       "size": 24661
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_connect.py",
+      "sha256": "02a1107396d934aa744a812c6c3b08b551c778af83f59840be0b70469924e68a",
+      "size": 14861
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_connect_first_run.py",
+      "sha256": "e18fe74bf180d5999bf2df9fe1b55b13d0f85c5407b453f5d250d1d5774bdfb2",
+      "size": 22227
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_connect_ledger.py",
+      "sha256": "39ddea7d997b1da63d16766b563a2d230aa83da6f303adc5e5ad220ac25a5074",
+      "size": 15426
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_connect_probe.py",
+      "sha256": "e6b62ef5c5c292e1392207e40dd40d15f6ec6062abfed7382905a1e57d973baf",
+      "size": 12560
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_connected_goal.py",
+      "sha256": "dac473ebe014c3a34eb2182a603fe6c1353cf2d3a789318fcc889463b9ed3f4f",
+      "size": 6747
     },
     {
       "mode": "0o644",
@@ -1716,6 +1800,12 @@
       "path": "tests/test_ieh_help_release.py",
       "sha256": "5aa72001d572f599eabeae235a5b2fc2e881b5d23b24070d6dd32190886f7fcf",
       "size": 13184
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_install_ieh.py",
+      "sha256": "c4b4466983203d7b32cacd14f8452ece8f40cdc0db2fcd2155535f40e2f391bf",
+      "size": 6743
     },
     {
       "mode": "0o644",

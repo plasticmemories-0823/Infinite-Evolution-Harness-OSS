@@ -2,13 +2,19 @@
 
 [简体中文](../../README.md) · **English** · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-IEH is the new name for Workbench, the same project. You can opt in to run and verify work that others can pick up, **within the usage available to your own account and a budget you explicitly approve**. Participation is off unless you choose it. There is no donation, pooling, or transfer of usage allowance, and unused allowance does not guarantee free background runs. This separate local preview does not replace your Workbench installation, preview, or data.
+## Send this line to Dot
 
-## Install IEH
+> Use the connection guide in this repository to install IEH on this computer, connect all six external seats, verify each one and tell me the result: https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
-Send the [Infinite Evolution Harness repository](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) to a Dot that can access it. It can use the external files in an authorized environment without replacing the current Dot or registering a native plugin.
+Dot needs access to the repository, the target Linux workspace and a host that can list and start real agents. No terminal commands or manual MCP setup are required from you. Starting agents may use your account allowance. [Connection guide for Dot](../ieh-connect.en.md) · [中文](../ieh-connect.zh-CN.md)
+
+The host connects seat 6 first. Only that instance of 6 can attach its five direct reports. If the host cannot do that, Dot should report the missing capability and the verified count. `init` only saves settings. `external_verified` means the six external checks passed, not that a native plugin was installed or that the agents are online now.
+
+## What the defaults mean
 
 On [first setup](../ieh-manual.en.md), IEH requests `gpt-6.3-astra` / `persistent` for all six seats unless you choose another supported level, such as `--effort ultra`. Parent 6 assigns work to seats 1–5 and checks the final result. Initialization preserves existing selections and does not launch workers. The `persistent` reasoning level does not wake workers automatically.
+
+IEH is the new name for Workbench, the same project. You can opt in to run and verify work that others can pick up, **within the usage available to your own account and a budget you explicitly approve**. Participation is off unless you choose it. There is no donation, pooling, or transfer of usage allowance, and unused allowance does not guarantee free background runs. This separate local preview does not replace your Workbench installation, preview, or data.
 
 ## Current entry points
 

@@ -1,0 +1,262 @@
+"""First authorized work after connection. Only bind tickets, never execute work.
+
+The calling host must first check the actual parent, its five current children,
+the owner's new goal and the exact task-specific acceptance rules. This local
+adapter cannot authenticate a native Dot instance or mint that authorization.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+import secrets
+import stat
+import sys
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import ieh_parent6_external as ext
+from ieh_connect import Once, Parser, Usage, identity, locked, read_config
+from ieh_connect_ledger import dispatch
+from ieh_connect_probe import _run
+from ieh_goal_user_entry import MAX_TEXT, text_intent
+from ieh_support import canonical, issha, loads, sha
+
+BASE = dict(schema="ieh.connected-goal/v1", native_host_connected=False, automatic_dispatch=False,
+            host_identity_verified=False, work_started_by_command=False, redispatch_authorized=False)
+
+
+class Halt(Exception):
+    pass
+
+
+def check(ok, reason="work_scope_unconfirmed"):
+    if not ok:
+        raise Halt(reason)
+
+
+def cli(argv):
+    p = Parser(prog="ieh-connected-goal", description=__doc__, allow_abbrev=False)
+    sub = p.add_subparsers(dest="action", required=True).add_parser(
+        "open", allow_abbrev=False, help="Parent 6 only: use an accepted external roster with new owner-approved work")
+    for opt in ("workspace", "agent", "connection-id", "goal-file", "rules"):
+        sub.add_argument("--" + opt, action=Once, required=True)
+    return p.parse_args(argv)
+
+
+def folder(path, *, create=False):
+    with ext.private_dir(path.parent) as fd:
+        if create:
+            try:
+                os.mkdir(path.name, 0o700, dir_fd=fd)
+                os.fsync(fd)
+            except FileExistsError:
+                pass
+    with ext.private_dir(path) as fd:
+        return set(os.listdir(fd))
+
+
+def pin(path, raw, allow_new):
+    try:
+        check(ext.read_file(path, len(raw)) == raw, "saved_intent_conflict")
+    except FileNotFoundError:
+        check(allow_new, "saved_intent_missing")
+        ext._atomic(path, raw)
+        check(ext.read_file(path, len(raw)) == raw)
+
+
+def load(path):
+    return loads(ext.read_file(path, 16384), 16384, "invalid_task_record")
+
+
+def verified_team(opts, path, fd):
+    conf = read_config(fd, path)
+    check(issha(opts.connection_id) and opts.connection_id == conf["connection_id"], "wrong_connection")
+    view = dispatch("status", path, conf)
+    check(view["status"] == "external_verified" and view["accepted_evidence_verified"] is True
+          and view["external_verified_count"] == 6 and not view["pending_seats"], "connection_not_accepted")
+    parent = identity(opts.agent)
+    check(view["parent"] == parent, "wrong_parent")
+    roster = [identity(x["agent"], parent) for x in view["workers"]]
+    check(len(set(roster)) == 5 and [x["seat"] for x in view["workers"]] == list(ext.CHILDREN))
+    return dict(connection_id=conf["connection_id"], workspace_sha256=conf["workspace_sha256"],
+                parent=parent, roster=roster)
+
+
+def route(work, scope, gid, rules_hash):
+    return dict(schema="ieh.connected-goal-intent/v1", goal_id=gid, rules_sha256=rules_hash,
+                **scope, path_sha256=sha(canonical([str(work), work.stat().st_dev, work.stat().st_ino])))
+
+
+def parent(task, *args):
+    return _run(task / "home", "ieh-parent6-external", "--state", task / "state",
+                "--parent-key-file", task / "parent/key", *args)
+
+
+def read_status(task, intent):
+    status = parent(task, "status")
+    check(status["status"] == "parent_status" and status["goal_id"] == intent["goal_id"]
+          and status["rules_sha256"] == intent["rules_sha256"]
+          and status["project_id"] == ext._project_identity(task / "state", intent["goal_id"])
+          and [w["seat"] for w in status["workers"]] == list(ext.CHILDREN))
+    return status
+
+
+def check_previous(work, scope, previous):
+    task = work / previous
+    folder(task)
+    intent = load(task / "intent.json")
+    check(intent == route(work, scope, previous, intent["rules_sha256"]))
+    check(issha(intent["rules_sha256"]))
+    status = read_status(task, intent)
+    check(status["goal_status"] in {"ACCEPTED", "CANCELLED"}, "prior_goal_not_closed")
+    audit = reconcile(task, status)
+    if status["goal_status"] == "ACCEPTED":
+        check(audit["accepted_evidence_verified"] is True and not audit["pending_seats"]
+              and all(w["state"] == "verified_met" for w in audit["workers"]), "prior_goal_unconfirmed")
+    else:
+        check(all(w["operation"] and not w["operation"].get("needs_reconciliation", True)
+                  for w in status["workers"]), "prior_goal_unconfirmed")
+
+
+def reconcile(task, st):
+    report = parent(task, "reconcile", "--goal-id", st["goal_id"], "--project-id", st["project_id"],
+                    "--expected-epoch", st["goal_epoch"])
+    check(report["status"] == "reconciliation_observed" and report["redispatch_authorized"] is False
+          and all(report[k] == st[k] for k in ("goal_id", "project_id", "goal_status", "goal_epoch"))
+          and [w["seat"] for w in report["workers"]] == list(ext.CHILDREN))
+    return report
+
+
+def setup(task, intent, text, rules, new):
+    names = folder(task, create=new)
+    check(names <= {"intent.json", "state", "parent", "workers", "home", "ready.json"})
+    pin(task / "intent.json", canonical(intent), new)
+    closed = "ready.json" in names
+    for item in ("parent", "home", "state", "workers"):
+        folder(task / item, create=not closed)
+    state, owner = task / "state", task / "parent"
+    db = state / ext.DB
+    has_db = ext.DB in folder(state)
+    children = folder(task / "workers")
+    check(children <= {str(s) for s in ext.CHILDREN})
+    if not has_db:
+        check(not closed and not children and not folder(state), "missing_existing_goal")
+        if "key" not in folder(owner):
+            ext._atomic(owner / "key", secrets.token_hex(32).encode("ascii"))
+    pin(owner / "rules.json", canonical(rules), not has_db)
+    if not has_db:
+        # Do not put the owner's goal in a process command line.
+        goal = task / "home/.ieh-goal"
+        folder(goal, create=True)
+        pin(goal / "goal.txt", text, True)
+        view = _run(task / "home", "ieh-goal", "--status")
+        check(view["goal_text_sha256"] == intent["goal_id"] and view["started"] is False)
+        check(parent(task, "setup", "--rules", owner / "rules.json")["status"] == "setup_ready")
+    status = read_status(task, intent)
+    info = db.lstat()
+    check(ext.priv_regular(info))
+    identity = dict(goal_id=intent["goal_id"], project_id=status["project_id"],
+                    volume_sha256=sha(canonical([info.st_dev, info.st_ino])))
+    pin(owner / "identity.json", canonical(identity), not closed and not children)
+    return status, closed
+
+
+def grant(task, scope, assignment, status, closed):
+    n, op = assignment["seat"], assignment["operation"]
+    agent = scope["roster"][n - 1]
+    base = task / "workers" / str(n)
+    binding = sha(canonical(["ieh.connected-goal-binding/v1", scope, status["goal_id"],
+                             status["project_id"], n, agent]))
+    grant_file = base / "grant"
+    if op is None:
+        check(not closed and status["goal_status"] == "ACTIVE" and status["goal_epoch"] == 1,
+              "existing_operation_unconfirmed")
+        check(folder(base, create=True) <= {"grant"}, "existing_operation_unconfirmed")
+        result = parent(task, "assign", "--seat", n, "--worker", agent, "--binding", binding,
+                        "--token-out", grant_file)
+        check(result["status"] == "worker_granted" and result["seat"] == n)
+        op = result["operation"]
+        check(op["status"] == "AUTHORIZED" and op["dispatch_state"] == "UNCLAIMED" and op["round"] == 1)
+    token = ext.valid_token(load(grant_file))
+    check(ext.scope(token) == dict(goal_id=status["goal_id"], project_id=status["project_id"],
+                                  seat=n, worker_id=agent, binding_id=binding))
+    worker = _run(task / "home", "ieh-parent6-external", "--state", task / "state",
+                  "--token-file", grant_file, "status")
+    check(worker["seat"] == n and worker["goal_id"] == status["goal_id"]
+          and worker["goal_status"] == status["goal_status"]
+          and worker["rules_sha256"] == status["rules_sha256"] and worker["operation"] == op)
+    check(ext.isop(op["operation_id"]) and ext.positive(op["round"]))
+    return dict(seat=n, agent=agent, **{key: op[key] for key in
+                ("operation_id", "status", "dispatch_state", "round", "needs_reconciliation")})
+
+
+def open_goal(opts):
+    ws = Path(opts.workspace)
+    check(ws.anchor == "/" and len(ws.parts) >= 3 and ".." not in ws.parts and ws.name != "work")
+    work = ws.parent / "work"
+    files = [Path(opts.goal_file), Path(opts.rules)]
+    check(all(not f.is_relative_to(ws.parent) for f in files), "separate_inputs_required")
+    with locked(ws, "open", None) as (fd, _):
+        scope = verified_team(opts, ws, fd)
+        text = ext.read_file(files[0], MAX_TEXT)
+        rules_raw = ext.read_file(files[1], ext.MAX_RULES)
+        try:
+            goal = text_intent(text.decode("utf-8"))["goal"]
+            rules = loads(rules_raw, ext.MAX_RULES, "invalid_task_rules")
+            ext.rule_spec(rules, goal)
+            check(not goal.startswith("IEH external connection check only;")
+                  and "connection.json" not in rules["artifacts"], "probe_not_a_project")
+        except Halt:
+            raise
+        except (ValueError, KeyError, TypeError, UnicodeError, ext.IEHError):
+            raise Halt("task_inputs_invalid") from None
+        gid, rh = sha(text), sha(canonical(rules))
+        names = folder(work, create=True)
+        check(all(issha(n) for n in names), "foreign_work_directory")
+        intent = route(work, scope, gid, rh)
+        task = work / gid
+        fresh = gid not in names
+        if fresh:
+            for previous in sorted(names):
+                check_previous(work, scope, previous)
+        else:
+            check(load(task / "intent.json") == intent, "saved_intent_conflict")
+        status, closed = setup(task, intent, text, rules, fresh)
+        rows = [grant(task, scope, row, status, closed) for row in status["workers"]]
+        check(len(set(r["operation_id"] for r in rows)) == 5)
+        again = read_status(task, intent)
+        audit = reconcile(task, again)
+        for actual, worker in zip(audit["workers"], rows):
+            check(actual["operation_id"] == worker["operation_id"] and actual["round"] == worker["round"]
+                  and actual["state"] not in {"missing_grant", "evidence_unconfirmed", "not_enrolled"},
+                  "existing_operation_unconfirmed")
+            worker["reconciliation"] = actual["state"]
+        check(read_config(fd, ws)["connection_id"] == scope["connection_id"])
+        pin(task / "ready.json", canonical({"intent_sha256": sha(canonical(intent)),
+                                            "project_id": status["project_id"]}), not closed)
+        return dict(BASE, status="goal_registered" if fresh else "goal_reconciled",
+                    connection_id=scope["connection_id"], parent=scope["parent"], goal_id=gid,
+                    goal_status=again["goal_status"], goal_epoch=again["goal_epoch"],
+                    project_id=status["project_id"], rules_sha256=rh, workers=rows,
+                    prior_operations_preserved=True)
+
+
+def main(argv=None):
+    os.umask(0o077)
+    try:
+        answer = open_goal(cli(argv))
+        code = 0
+    except Usage:
+        answer, code = dict(BASE, status="blocked", reason="invalid_arguments"), 2
+    except Exception as exc:
+        answer = dict(BASE, status="blocked", reason=str(exc) if isinstance(exc, Halt)
+                      else "work_scope_unconfirmed")
+        code = 4
+    print(canonical(answer).decode("ascii"))
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

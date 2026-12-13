@@ -2,13 +2,19 @@
 
 [简体中文](../../README.md) · [English](README.en.md) · [日本語](README.ja.md) · **Español** · [Français](README.fr.md)
 
-IEH es el nuevo nombre de Workbench; es el mismo proyecto. Puedes optar por contribuir a trabajos que se puedan verificar y retomar, **dentro de la cuota que ya tienes disponible y del presupuesto que apruebes expresamente**. Si no lo activas, no participas. No se donan, agrupan ni transfieren cuotas, y tener cuota sin usar no garantiza ejecuciones gratuitas en segundo plano. Esta versión preliminar local e independiente no sustituye tu instalación, tu vista previa ni tus datos de Workbench.
+## Envía esta frase a Dot
 
-## Instalar IEH
+> Sigue la guía de conexión del repositorio para instalar IEH en este equipo, conectar los seis puestos externos, verificar cada uno y decirme el resultado: https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
-Envía el [repositorio de Infinite Evolution Harness](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) a un Dot que pueda acceder a él. Usará los archivos externos en un entorno autorizado, sin sustituir el Dot actual ni registrar un complemento nativo.
+Dot necesita acceso al repositorio, al entorno Linux de destino y a un sistema anfitrión que pueda identificar e iniciar agentes reales. No tienes que escribir comandos ni configurar MCP a mano. Iniciar agentes puede consumir parte de tu cuota. [Guía para Dot (en inglés)](../ieh-connect.en.md) · [中文](../ieh-connect.zh-CN.md)
+
+El anfitrión conecta primero el puesto 6. Solo ese agente puede vincular a sus cinco subordinados directos. Si falta alguna capacidad, Dot debe indicar cuál y cuántos puestos pudo verificar. `init` solo guarda la configuración. `external_verified` confirma las seis pruebas externas, no la instalación de un complemento nativo ni que los agentes sigan en línea.
+
+## Configuración inicial
 
 En la [configuración inicial (en chino)](../ieh-init-parent6.zh-CN.md), IEH solicita `gpt-6.3-astra` / `persistent` para los seis puestos salvo que elijas otro nivel compatible, como `--effort ultra`. El puesto 6 reparte el trabajo entre los puestos 1 a 5 y valida el resultado final. La configuración conserva las selecciones previas y no inicia los agentes. El nivel de razonamiento `persistent` no reactiva los agentes automáticamente.
+
+IEH es el nuevo nombre de Workbench; es el mismo proyecto. Puedes optar por contribuir a trabajos que se puedan verificar y retomar, **dentro de la cuota que ya tienes disponible y del presupuesto que apruebes expresamente**. Si no lo activas, no participas. No se donan, agrupan ni transfieren cuotas, y tener cuota sin usar no garantiza ejecuciones gratuitas en segundo plano. Esta versión preliminar local e independiente no sustituye tu instalación, tu vista previa ni tus datos de Workbench.
 
 ## Accesos actuales
 

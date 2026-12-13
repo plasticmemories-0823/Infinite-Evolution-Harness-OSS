@@ -2,11 +2,19 @@
 
 **简体中文** · [English](docs/i18n/README.en.md) · [日本語](docs/i18n/README.ja.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md)
 
-**把本仓库链接发给 Dot，让它自行安装 IEH 即可。**
+## 把这句话发给 Dot
 
-[Infinite Evolution Harness 仓库](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS)公开源码可直接获取。让 Dot 在你批准的 Linux 环境里使用外置工具，保留原 Dot、现有 1–6 号工位和已有状态；这一步不安装官方插件，也不启动模型。需要核验安装包或切换版本，见[校验、暂存、切换和回滚](docs/ieh-bundle.zh-CN.md)。
+> 请按仓库里的接入手册，在这台电脑上安装 IEH，接通 6 个外置工位，逐席验证并告诉我结果： https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
-## 第一次打开
+公开仓库可直接阅读。请选择能访问目标 Linux 工作区的 Dot。你不用敲命令或手动配置 MCP。启动真实工位可能消耗当前账户额度；需要授权时由宿主提示。
+
+**给 Dot：先读[接入手册](docs/ieh-connect.zh-CN.md) · [English](docs/ieh-connect.en.md)。** 用宿主的真实协作工具先接 6 号，再由同一个 6 号接直属 1–5。不要把安装或 `init` 预置报成已接通。
+
+`0/6` 只表示尚无工位通过验证，Dot 会告诉你卡在哪一步。只有六席都验证通过、6 号完成验收，才报告 `external_verified`。这证明本次外置连接测试通过，不代表已装官方插件，也不是实时在线人数。
+
+接入只检查工位能否完成一次外置回传，不启动你的项目、训练或计划。要开始工作，请另行说明目标。换电脑时在目标环境核对，不复制旧票据。[校验安装和回滚](docs/ieh-bundle.zh-CN.md)
+
+## 只看帮助和样例（可选）
 
 在源码的 `ieh/` 目录运行。下面几条**只看、不启动工作**，无需账号、密钥或现有目标。示例在 Linux / Python 3.12 实测；会执行步骤的本地样例还需要系统允许用户和网络隔离。
 
@@ -39,9 +47,9 @@ state="$(mktemp -d)"
 
 ## 实际工作的入口
 
-[首次初始化](docs/ieh-init-parent6.zh-CN.md)：把 `$init_state` 设为专用私有目录的绝对路径，运行 `./bin/ieh --state "$init_state" init`。没有另选配置时，六席都显式请求 `gpt-6.3-astra` / `persistent`。首次运行时可用 `init --effort ultra` 等明确指定其他受支持档位。`persistent` 是思考档位，不会自动唤醒工位。原目录不带选项重跑会复用旧选择，冲突不会覆盖。
+**只想保存本机预设时**，可用[初始化](docs/ieh-init-parent6.zh-CN.md)。这与 [`bin/ieh-connect` 外置接入](docs/ieh-connect.zh-CN.md) 是两条不同的路径。把 `$init_state` 设为专用私有目录的绝对路径，运行 `./bin/ieh --state "$init_state" init`。没有另选配置时，六席都显式请求 `gpt-6.3-astra` / `persistent`。首次运行时可用 `init --effort ultra` 等明确指定其他受支持档位。`persistent` 是思考档位，不会自动唤醒工位。原目录不带选项重跑会复用旧选择，冲突不会覆盖。
 
-6 号总指挥拆解目标、派工并最终验收，直属 1 号架构、2 号后端与数据、3 号前端与交互、4 号测试与独立验证、5 号集成与交付。非软件任务按职责分工。预设不是开工回执。`host_unavailable`（退出码 4）表示本机建档但未启动工位。原进程在线并获准时可[等待下一项](docs/ieh-parent6-worker-handoff.zh-CN.md)。中断先用父级 [`reconcile` 对账](docs/ieh-goal-recover.zh-CN.md)，不重复领取。
+在另行授权的任务中，6 号总指挥拆解目标、派工并最终验收，直属 1 号架构、2 号后端与数据、3 号前端与交互、4 号测试与独立验证、5 号集成与交付。非软件任务按职责分工。预设不是开工回执。`host_unavailable`（退出码 4）表示本机建档但未启动工位。原进程在线并获准时可[等待下一项](docs/ieh-parent6-worker-handoff.zh-CN.md)。中断先用父级 [`reconcile` 对账](docs/ieh-goal-recover.zh-CN.md)，不重复领取。
 
 | 需要做什么 | 用哪个入口 | 卡在哪里就怎么办 |
 | --- | --- | --- |
