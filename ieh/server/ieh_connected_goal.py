@@ -21,7 +21,7 @@ from ieh_connect import Once, Parser, Usage, identity, locked, read_config
 from ieh_connect_ledger import dispatch
 from ieh_connect_probe import _run
 from ieh_goal_user_entry import MAX_TEXT, text_intent
-from ieh_support import canonical, issha, loads, sha
+from ieh_support import IEHError, canonical, issha, loads, sha
 
 BASE = dict(schema="ieh.connected-goal/v1", native_host_connected=False, automatic_dispatch=False,
             host_identity_verified=False, work_started_by_command=False, redispatch_authorized=False)
@@ -103,21 +103,36 @@ def read_status(task, intent):
     return status
 
 
-def check_previous(work, scope, previous):
-    task = work / previous
-    folder(task)
-    intent = load(task / "intent.json")
-    check(intent == route(work, scope, previous, intent["rules_sha256"]))
-    check(issha(intent["rules_sha256"]))
-    status = read_status(task, intent)
-    check(status["goal_status"] in {"ACCEPTED", "CANCELLED"}, "prior_goal_not_closed")
-    audit = reconcile(task, status)
-    if status["goal_status"] == "ACCEPTED":
-        check(audit["accepted_evidence_verified"] is True and not audit["pending_seats"]
-              and all(w["state"] == "verified_met" for w in audit["workers"]), "prior_goal_unconfirmed")
-    else:
-        check(all(w["operation"] and not w["operation"].get("needs_reconciliation", True)
-                  for w in status["workers"]), "prior_goal_unconfirmed")
+def check_previous(work, scope, previous, ws):
+    # A prior, authenticated task may belong to an earlier team. Inspect
+    # the original ledger and its evidence; never transfer closed tasks.
+    from ieh_restart_transfer import snapshot
+    state = snapshot(work / previous)
+    if state["scope"] != scope:
+        from ieh_restart import STORE, assert_current, exists
+        check(exists(ws.parent / STORE), "saved_intent_conflict")
+        assert_current(ws, scope)
+    check(state["goal_status"] in {"ACCEPTED", "CANCELLED"}, "prior_goal_not_closed")
+    check(state["closed_verified"] is True, "prior_goal_unconfirmed")
+
+
+def reopen_transferred(task, scope, intent):
+    """Project the same owner-confirmed work after a capability rotation."""
+    from ieh_restart_transfer import snapshot
+    view = snapshot(task)
+    check(view["generation"] > 0 and view["scope"] == scope and view["goal_id"] == intent["goal_id"]
+          and view["rules_sha256"] == intent["rules_sha256"], "saved_intent_conflict")
+    workers = []
+    for row in view["workers"]:
+        check(row["state"] not in {"missing_grant", "evidence_unconfirmed", "not_enrolled"},
+              "existing_operation_unconfirmed")
+        fields = ("seat", "agent", "operation_id", "status", "dispatch_state", "round", "needs_reconciliation")
+        workers.append(dict(reconciliation=row["state"], **{k: row[k] for k in fields}))
+    from ieh_dot0 import policy
+    return dict(BASE, dot_policy=policy(), status="goal_reconciled", connection_id=scope["connection_id"], parent=scope["parent"],
+                goal_id=view["goal_id"], goal_status=view["goal_status"], goal_epoch=view["goal_epoch"],
+                project_id=view["project_id"], rules_sha256=view["rules_sha256"], workers=workers,
+                prior_operations_preserved=True, transfer_generation=view["generation"])
 
 
 def reconcile(task, st):
@@ -200,6 +215,8 @@ def open_goal(opts):
     check(all(not f.is_relative_to(ws.parent) for f in files), "separate_inputs_required")
     with locked(ws, "open", None) as (fd, _):
         scope = verified_team(opts, ws, fd)
+        from ieh_restart import assert_current
+        assert_current(ws, scope)
         text = ext.read_file(files[0], MAX_TEXT)
         rules_raw = ext.read_file(files[1], ext.MAX_RULES)
         try:
@@ -220,9 +237,11 @@ def open_goal(opts):
         fresh = gid not in names
         if fresh:
             for previous in sorted(names):
-                check_previous(work, scope, previous)
-        else:
-            check(load(task / "intent.json") == intent, "saved_intent_conflict")
+                check_previous(work, scope, previous, ws)
+        elif load(task / "intent.json") != intent:
+            result = reopen_transferred(task, scope, intent)
+            check(read_config(fd, ws)["connection_id"] == scope["connection_id"])
+            return result
         status, closed = setup(task, intent, text, rules, fresh)
         rows = [grant(task, scope, row, status, closed) for row in status["workers"]]
         check(len(set(r["operation_id"] for r in rows)) == 5)
@@ -236,7 +255,8 @@ def open_goal(opts):
         check(read_config(fd, ws)["connection_id"] == scope["connection_id"])
         pin(task / "ready.json", canonical({"intent_sha256": sha(canonical(intent)),
                                             "project_id": status["project_id"]}), not closed)
-        return dict(BASE, status="goal_registered" if fresh else "goal_reconciled",
+        from ieh_dot0 import policy
+        return dict(BASE, dot_policy=policy(), status="goal_registered" if fresh else "goal_reconciled",
                     connection_id=scope["connection_id"], parent=scope["parent"], goal_id=gid,
                     goal_status=again["goal_status"], goal_epoch=again["goal_epoch"],
                     project_id=status["project_id"], rules_sha256=rh, workers=rows,
@@ -251,8 +271,10 @@ def main(argv=None):
     except Usage:
         answer, code = dict(BASE, status="blocked", reason="invalid_arguments"), 2
     except Exception as exc:
-        answer = dict(BASE, status="blocked", reason=str(exc) if isinstance(exc, Halt)
-                      else "work_scope_unconfirmed")
+        reason = str(exc) if isinstance(exc, Halt) else "work_scope_unconfirmed"
+        if isinstance(exc, IEHError) and exc.code == "restart_transfer_worker_inventory":
+            reason = exc.code
+        answer = dict(BASE, status="blocked", reason=reason)
         code = 4
     print(canonical(answer).decode("ascii"))
     return code

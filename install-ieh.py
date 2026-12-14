@@ -146,7 +146,16 @@ def private_prefix(prefix, pin):
 
         def compatible():
             entries = set(os.listdir(fd))
-            need(entries <= {"current", "releases", ".install.lock", "connection", "work", "onboarding"}, conflict)
+            generations = {n for n in entries if re.fullmatch("ieh-next-[0-9a-f]{32}", n)}
+            control = {".ieh-restarts"} & entries
+            need(entries - generations - control <=
+                 {"current", "releases", ".install.lock", "connection", "work", "onboarding"}, conflict)
+            if generations or control:
+                need(generations and control and {"current", "connection", "onboarding"} <= entries, conflict)
+                for n in generations | control:
+                    entry = os.stat(n, dir_fd=fd, follow_symlinks=False)
+                    need(stat.S_ISDIR(entry.st_mode) and entry.st_uid == os.geteuid()
+                         and stat.S_IMODE(entry.st_mode) == 0o700, conflict)
             if "current" in entries:
                 cur = os.stat("current", dir_fd=fd, follow_symlinks=False)
                 need(stat.S_ISLNK(cur.st_mode) and cur.st_uid == os.geteuid()
@@ -270,8 +279,17 @@ def install(a):
         check = bundle("status")
         need(check["status"] == "current_verified" and verified["files"] == check["files"],
              "release_unconfirmed")
+        suffix = "connection"
+        original = a.prefix / suffix
+        if existing:
+            cursor = proc([a.prefix / "releases" / pin / "ieh/bin/ieh-restart", "locate",
+                           "--workspace", original])
+            suffix = cursor.get("workspace_suffix")
+            need(cursor.get("status") == "located" and type(suffix) is str
+                 and re.fullmatch("connection|ieh-next-[0-9a-f]{32}", suffix),
+                 "restart_reconciliation_required")
         command = [a.prefix / "releases" / pin / "ieh/bin/ieh-connect", "prepare",
-                   "--workspace", a.prefix / "connection"]
+                   "--workspace", a.prefix / suffix]
         for opt in ("model", "effort"):
             value = getattr(a, opt)
             if value is not None:
@@ -280,6 +298,7 @@ def install(a):
         need(report.get("schema") == "ieh.connect/v1" and report.get("native_host_connected") is False
              and report.get("automatic_dispatch") is False and report.get("task_authorized") is False,
              "connection_unconfirmed")
+        need(report.get("restart_state", "current") == "current", "restart_reconciliation_required")
         # Separate from connector next_actions: no host identity, task or
         # worker request is a precondition for a private first-use guide.
         guide = proc([a.prefix / "releases" / pin / "ieh/bin/ieh-onboard",
@@ -289,7 +308,7 @@ def install(a):
              and guide.get("installation") == "current_verified", "onboarding_unconfirmed")
         bundle("status")
     return {**report, **INFO, "onboarding": guide, "installation": "current_verified", "manifest_sha256": pin,
-            "files": check["files"], "workspace_suffix": "connection",
+            "files": check["files"], "workspace_suffix": suffix,
             "launcher_suffix": "current/ieh/bin/ieh-connect", "reused_release": existing}
 
 

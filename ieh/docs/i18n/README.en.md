@@ -16,6 +16,15 @@ Dot needs access to the repository, the target Linux workspace and a host that c
 
 The host connects seat 6 first. Only that instance of 6 can attach its five direct reports. If the host cannot do that, Dot should report the missing capability and the verified count. `init` only saves settings. `external_verified` means the six external checks passed, not that a native plugin was installed or that the agents are online now.
 
+## Working with Dot
+
+- **“6: Compare these two schedules and flag conflicts.”** Dot (0) passes authorized IEH work to the coordinator (6) in your own words. Only 6 assigns work to seats 1–5.
+- **“0: How is it going? Show me a new preview if there is one.”** During work, 0 checks the records about every five minutes by default, without messaging or waking anyone. It reports meaningful changes and attaches only new previews that match the current work. This needs host scheduling, permission and confirmed setup. Installation alone sets no timer.
+- **“0: Queue two jobs. Picnic: check meeting times. Rain plan: list indoor venues.”** Choose any names. Dot holds both without interrupting 6. Only when the current task is verified complete does Dot pass on the first request verbatim. The second waits until the first is complete.
+- **“Restart all seats and continue my Goal.”** Only on an explicit request can a capable host open fresh sessions without the old chat. Keep the hierarchy, model and reasoning effort for each seat, the original Goal and the queue. Check uncertain outcomes before doing more. To cancel a Goal, identify it explicitly.
+
+See the [host steps and limitations](../ieh-connect.en.md#continuity).
+
 ## What the defaults mean
 
 On [first setup](../ieh-manual.en.md), IEH requests `gpt-6.3-astra` / `persistent` for all six seats unless you choose another supported level, such as `--effort ultra`. Parent 6 assigns work to seats 1–5 and checks the final result. Initialization preserves existing selections and does not launch workers. The `persistent` reasoning level does not wake workers automatically.

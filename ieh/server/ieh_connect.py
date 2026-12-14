@@ -199,7 +199,7 @@ def check_contents(folder):
             if row.name == "probe":
                 need(stat.S_ISDIR(info.st_mode) and info.st_uid == os.geteuid()
                      and stat.S_IMODE(info.st_mode) == 0o700, "connect_workspace_invalid")
-            elif row.name in (LOCK, CONFIG, "connect-ledger.json") or re.fullmatch(
+            elif row.name in (LOCK, CONFIG, "connect-ledger.json", ".ieh-continuity") or re.fullmatch(
                     r"\.ledger-new-[0-9a-f]{32}", row.name):
                 need(private(info), "connect_workspace_invalid")
             else:
@@ -339,7 +339,7 @@ def instructions(view, config, action="status"):
         return {"caller": caller, "action": "reuse_or_spawn", "seat": seat,
                 "role": SEAT_ROLES[seat], "tool": "collaboration.spawn_agent",
                 "spawn_only_if": "authorized_host_inventory_confirms_absent",
-                "model": config["model"], "reasoning_effort": config["effort"],
+                "model": config["model"], "reasoning_effort": config["effort"], "fork_turns": "none",
                 "on_unsupported_or_denied": "stop_and_report", "allow_downgrade": False}
 
     phase = view["status"]
@@ -379,6 +379,7 @@ def connect(opts):
     # Import only from the installed package. A missing part is not a successful
     # 'prepared' result, and must not be replaced with a simulated receipt.
     from ieh_connect_ledger import dispatch
+    from ieh_dot0 import policy
     from ieh_connect_probe import join, observe, setup, verify
 
     if not all(map(callable, (dispatch, join, observe, setup, verify))):
@@ -406,6 +407,9 @@ def connect(opts):
         if action == "prepare":
             for field in profile:
                 need(getattr(opts, field) in (None, config[field]), "connect_profile_conflict")
+        if ".ieh-continuity" in os.listdir(folder):
+            from ieh_restart import authorize_binding
+            authorize_binding(path, config, opts)
         kw = {}
         if action == "parent":
             kw = dict(agent=opts.agent, bindings=opts.bindings)
@@ -414,13 +418,20 @@ def connect(opts):
         result = dispatch("status" if action == "prepare" else action, path, dict(config), **kw)
         need(config == read_config(folder, path), "connect_workspace_changed")
         view = public_view(result)
-        response = dict(STATIC, **view, action=action, connection_id=config["connection_id"],
+        response = dict(STATIC, **view, dot_policy=policy(), action=action, connection_id=config["connection_id"],
                     model=config["model"], effort=config["effort"],
                     topology={"root_children": [6], "parent6_children": list(CHILDREN),
                               "assignments": [{"seat": n, "parent": 6 if n != 6 else "root",
                                                "role": SEAT_ROLES[n], "duty": SEAT_DUTIES[n]}
                                               for n in (6, *CHILDREN)]},
                     authority="external_probe_only", next_actions=instructions(view, config, action))
+        if ".ieh-continuity" in os.listdir(folder):
+            from ieh_restart import connection_gate
+            response["restart_state"] = connection_gate(path, config)
+            if response["restart_state"] != "current":
+                response["next_actions"] = []
+                response["new_task_allowed"] = False
+                return response
         if view["accepted_evidence_verified"]:
             response["readiness"] = {
                 "probe": "closed", "next_task": "new_separate_goal",
