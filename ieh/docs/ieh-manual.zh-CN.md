@@ -1,12 +1,16 @@
 # IEH 使用说明书
 
+**只想在 Dot 里用？** 请读[完整中文使用说明书](ieh-user-guide.zh-CN.md)，可按“0：进度”“6：”“每 5 分钟”“批准”“断线”查找。本页保留本机命令与操作示例。
+
 Infinite Evolution Harness（IEH）是 **Workbench 改名后的同一项目**，用作 Dot 的外置工具。你可以在原对话告诉有仓库访问权的 Dot 想用哪种模式，不用另装聊天应用。实际接入以同一宿主的回执为准。第一次是短引导；以后可说「IEH 帮助」或「把 IEH 说明书发给我」。支持本机手册的 Dot 可以把随 IEH 打包的这份 Markdown 整份发给你。你也能离线运行 `./ieh/bin/ieh-help manual` 查看全文。本包没有注册原生 `/help`；在本机使用 `ieh-help`。在安装包 `ieh/` 目录里，`./bin/ieh-help quick` 一屏看入口，`./bin/ieh help plan` 查一个主题，`./bin/ieh-help --lang en manual` 读[英文手册](ieh-manual.en.md)。命令拼错时返回错误，不会猜测执行。
 
 ## 安装 IEH
 
-把 [Infinite Evolution Harness 仓库链接](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) 发给Dot，让它自行安装 IEH 即可。这是在获准电脑上使用外置源码，不注册官方插件，不替换现用 Dot。
+把 [Infinite Evolution Harness 仓库链接](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) 发给 Dot，说明“请按这个仓库安装 IEH”。按[接入手册](ieh-connect.zh-CN.md)，Dot 在首次安装成功后应主动在原会话说明用法，获准时把完整中文使用说明书存入你的库并随消息附上。交付不全时报告缺项和本机手册位置。本机安装及显示说明不派工、不唤醒工位、不调用模型。另行要求接通后才核验外置工位。这是在获准电脑上使用外置源码，不注册官方插件，不替换现用 Dot。
 
 ## 1. 第一次使用
+
+下方是可选的本机引导演练。`ieh-help start` 不负责聊天和库交付，首装收教程无需运行它。`ieh-help status` 只表示本机引导是否登记，不能据此判断 Dot 是否发过消息。
 
 从解包的项目根目录运行（目录下有 `ieh/`）；如果你已进入 `ieh/`，下列命令里的 `./ieh/bin/` 改为 `./bin/`。需要可信 Linux 环境和系统 Python 3.10 或更新版本。下面用临时目录演练。日常使用选固定的专属私有目录（例如本机自己的 `$HOME/.ieh-local`）；保留实际路径，不要每次新建：
 

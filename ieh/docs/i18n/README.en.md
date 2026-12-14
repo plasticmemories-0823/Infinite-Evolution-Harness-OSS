@@ -4,6 +4,12 @@
 
 ## Send this line to Dot
 
+> Please install IEH from this repository. https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+
+After the first successful installation, Dot should explain how to use IEH in the original chat. With permission it should save the [full user guide in Simplified Chinese](../ieh-user-guide.zh-CN.md) in your Library and attach it to the message. If a step is blocked, Dot should tell you which one and where to find the local copy. No extra `start` is needed. The local installer and guide do not dispatch or wake workers or call a model.
+
+**To install and verify all six seats**, use this request instead:
+
 > Use the connection guide in this repository to install IEH on this computer, connect all six external seats, verify each one and tell me the result: https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
 Dot needs access to the repository, the target Linux workspace and a host that can list and start real agents. No terminal commands or manual MCP setup are required from you. Starting agents may use your account allowance. [Connection guide for Dot](../ieh-connect.en.md) · [中文](../ieh-connect.zh-CN.md)

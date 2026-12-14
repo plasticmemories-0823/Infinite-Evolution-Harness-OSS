@@ -4,15 +4,23 @@
 
 ## 把这句话发给 Dot
 
+> 请按这个仓库安装 IEH。 https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+
+选一个能访问目标 Linux 工作环境的 Dot。**首次安装成功后，Dot 应主动在原对话告诉你怎么用。** 有权限时，它还会把[完整中文使用说明书](docs/ieh-user-guide.zh-CN.md)存入你的个人文件库，并把同一份手册作为附件发回。缺少权限则说明哪一步没完成，给出本机手册位置。你不用敲命令、配 MCP 或另跑 `start`。
+
+**只安装不会开工。** 本机安装器和说明功能不派工、不唤醒工位、不调用模型。想同时接通，改发下面这句：
+
 > 请按仓库里的接入手册，在这台电脑上安装 IEH，接通 6 个外置工位，逐席验证并告诉我结果： https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
-公开仓库可直接阅读。请选择能访问目标 Linux 工作区的 Dot。你不用敲命令或手动配置 MCP。启动真实工位可能消耗当前账户额度；需要授权时由宿主提示。
+接入需要宿主授权，启动真实工位可能消耗账户额度。`0/6` 表示尚无工位通过验证；六席逐一核实并由原 6 号验收后，`external_verified` 才表示本次外置接入通过。它不证明实时在线，也不启动你的项目。
 
-**给 Dot：先读[接入手册](docs/ieh-connect.zh-CN.md) · [English](docs/ieh-connect.en.md)。** 用宿主的真实协作工具先接 6 号，再由同一个 6 号接直属 1–5。不要把安装或 `init` 预置报成已接通。
+### 接通后怎么说
 
-`0/6` 只表示尚无工位通过验证，Dot 会告诉你卡在哪一步。只有六席都验证通过、6 号完成验收，才报告 `external_verified`。这证明本次外置连接测试通过，不代表已装官方插件，也不是实时在线人数。
+- **做事：** 在已明确授权交给 IEH 的工作范围内，默认由 0 号 Dot 把你的原话交给 6 号，再由 6 号分给直属子代理 1–5 号。明确转达可发「6：对照这两版日程，列出时间冲突，不改原件。」
+- **只查进度：** 发「0：进度」。0 号是聊天入口，只读现有证据，不打扰工位。可另请 0 号每 5 分钟逐席汇报；不默认开启，需宿主支持并确认设置成功。
+- **再找说明：** 发「0：给我 IEH 完整使用说明书」，或查[安装与手册](docs/ieh-user-guide.zh-CN.md#install)、[目标模式](docs/ieh-user-guide.zh-CN.md#goal)、[断线恢复](docs/ieh-user-guide.zh-CN.md#recovery)。
 
-接入只检查工位能否完成一次外置回传，不启动你的项目、训练或计划。要开始工作，请另行说明目标。换电脑时在目标环境核对，不复制旧票据。[校验安装和回滚](docs/ieh-bundle.zh-CN.md)
+**给 Dot：** 先读[接入手册](docs/ieh-connect.zh-CN.md) · [English](docs/ieh-connect.en.md)。先核验安装，向用户交付教程和完整手册。仅在明确要求接通时，由宿主先接 6 号，再由同一个 6 号接直属 1–5。不要把安装、模型预设或说明送达报成已接通。
 
 ## 只看帮助和样例（可选）
 
@@ -27,6 +35,8 @@
 ```
 
 `plan math` 是内置示例的预览，不读取你的计划，也不执行。没有接入状态时，最后一条显示六席待确认，不表示它们已空闲。帮助不依赖原生 `/help` 注册；可查[首启和帮助](docs/ieh-help.zh-CN.md)。
+
+这里只读本机帮助。单独的 `ieh-help start` 会登记本机首启，它与 Dot 的首次安装说明不同。想跳过可选去噪下载，可选 `--offline`。需要核验安装或回滚时见[安装检查](docs/ieh-bundle.zh-CN.md)。
 
 ### IEH 系统提示词
 
@@ -75,4 +85,4 @@ state="$(mktemp -d)"
 
 - [断线与恢复](docs/ieh-goal-recover.zh-CN.md)：保留原状态，先核对原 Goal、授权和最后回执。已发送、结果不明的旧操作只对账，不重派。外置入口不能自行唤醒离线电脑或原生工位。
 - [图像去噪、原图与可选 API 配置](docs/ieh-image-guide.zh-CN.md) · [工作流审片](docs/ieh-review-flow.zh-CN.md)：默认去噪限于已接入的 IEH 交付路径。生图和账户额度由实际平台权限与计费决定，不由 IEH 提供。
-- [完整手册](docs/ieh-manual.zh-CN.md) · [发布验收条件](docs/ieh-release-gates.zh-CN.md)：本机样例通过不代表原生宿主已接通、官方市场已上架或能跨重启一直运行。
+- [完整中文使用说明书](docs/ieh-user-guide.zh-CN.md) · [本机命令手册](docs/ieh-manual.zh-CN.md) · [发布验收条件](docs/ieh-release-gates.zh-CN.md)：本机样例通过不代表原生宿主已接通、官方市场已上架或能跨重启一直运行。

@@ -1,5 +1,9 @@
 # IEH user manual
 
+**Using IEH in Dot?** See the [complete user guide in Simplified Chinese](ieh-user-guide.zh-CN.md). On the first successful installation, Dot should explain how to use IEH in the original chat. With permission, it should save the full guide in your Library and attach the same file to the message. If it cannot, it should say which steps are missing and where to read the local copy. Follow the [connection guide](ieh-connect.en.md) for host requirements.
+
+The local installer and guide do not dispatch or wake workers or call a model. Request a connection separately if you want to verify the seats. The optional local `ieh-help start` command records a separate onboarding event. It is not needed for this message and is not a delivery receipt.
+
 Infinite Evolution Harness (IEH) is the project formerly called Workbench. It can run as an external tool on a trusted Linux computer. Give the [Infinite Evolution Harness repository link](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) to a Dot that already has repository and computer access, or run the included commands yourself. An external checkout does not register a marketplace plugin, a native `/help`, or automatic state sharing with your original chat.
 
 ## 1. Find the installed commands

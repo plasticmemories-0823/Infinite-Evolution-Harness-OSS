@@ -1,5 +1,9 @@
 # Get started with IEH
 
+**Using IEH in Dot?** See the [complete user guide in Simplified Chinese](ieh-user-guide.zh-CN.md). On the first successful installation, Dot should explain how to use IEH in the original chat. With permission, it should save the full guide in your Library and attach the same file to the message. If it cannot, it should say which steps are missing and where to read the local copy. Follow the [connection guide](ieh-connect.en.md) for host requirements.
+
+The local installer and guide do not dispatch or wake workers or call a model. Request a connection separately if you want to verify the seats. The optional local `ieh-help start` command records a separate onboarding event. It is not needed for this message and is not a delivery receipt.
+
 Infinite Evolution Harness (IEH) is Workbench under a new name. These commands run from the installed `ieh/` directory. Opening help does not start a Goal, create a worker, call a model, or connect to a chat. This package does not register a native `/help`.
 
 ```sh
