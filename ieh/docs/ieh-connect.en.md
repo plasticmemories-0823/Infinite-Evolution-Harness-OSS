@@ -41,7 +41,7 @@ The installer verifies, stages, activates on first install, rechecks and runs `p
 4. On `send_combined`, send the exact `body` and that verified Library attachment in **one** message to the original private chat. Read back the actual Dot message, audience, text and attached version. If Library is unavailable, use `send_message` for the text first, state what is missing and later use `send_attachment` for the file only. If chat is unavailable, do not mistake a verified Library copy for a sent message. For missing items state what remains and where to find `current/ieh/docs/ieh-user-guide.zh-CN.md` separately from the fixed text. Never disclose the private prefix or invent an acknowledgement when a tool, permission or independent readback is unavailable.
 5. All three items (`manual`, `message`, `attachment`) must be `verified`. Separately report the actual `external_verified_count`, `connection_status` and any blocker. Example: “Installed, 0/6 external seats verified. You asked only for installation, so no agents started.” Stop here for installation only. Proceed to sections 3 and 4 **only** when connection was explicitly requested and permitted.
 
-The first lesson does not assign work, wake agents or make a model call. This is not a guarantee about host costs. The text covers 0 for read-only status, 6 for explicit relay of the user's own words, direct reports 1–5, optional five-minute checks (off by default), local workbench versus native UI, Goal, Plan, Training, original-chat human approval versus execution, recovery and optional offline denoise setup. Later requests to read the guide need not repeat installation.
+The first lesson does not assign work, wake agents or make a model call. This is not a guarantee about host costs. The text covers 0 for read-only status, 6 for explicit relay of the user's own words, direct reports 1–5, default checks about every five minutes during work with authorized host scheduling, new previews, sequential queueing and explicit restarts, local workbench versus native UI, Goal, Plan, Training, original-chat human approval versus execution, recovery and optional offline denoise setup. Later requests to read the guide need not repeat installation.
 
 ### Host adapter contract
 
@@ -63,11 +63,11 @@ The [bridge](../server/ieh_onboard_dot.py) verifies consistency of operator-repo
 
 ## 3. Root connects only seat 6; seat 6 connects its own children
 
-The **host** manages real agents. The commands register and check the external test. Each instance obtains the same `PREFIX` from the authorized setup context. In its own environment it sets:
+The **host** manages real agents. The commands register and check the external test. Each instance obtains the same `PREFIX` from the authorized setup context. Use `workspace_suffix` from the verified installation or recheck: `connection` on first use, or `ieh-next-` plus 32 lowercase hex digits after a committed restart. Confirm with `"$PREFIX/current/ieh/bin/ieh-restart" locate --workspace "$PREFIX/connection"`. Only set `SUFFIX` after a `located` result agrees with the verified generation. During an incomplete handoff consult the original restart record, never fall back to a retired team. For a pending restart, register directly in `NEXT` under the [restart procedure](#continuity), not this ordinary setup. In each authorized environment set:
 
 ```sh
 C="$PREFIX/current/ieh/bin/ieh-connect"
-W="$PREFIX/connection"
+W="$PREFIX/${SUFFIX:?verified workspace suffix required}"
 "$C" status --workspace "$W"
 ```
 
@@ -135,4 +135,34 @@ The same path alone is not proof of the same instance. If the original host, ope
 
 Use the same `W`. `CID` is the current 64-character `connection_id`. Keep the user's goal text `GOAL_FILE` and external acceptance rules `RULES` in a private `0700` directory outside `PREFIX`, each file mode `0600`. This records the new Goal and five authorized operations in a separate sibling workspace. It does not reuse the connection test, start the task or accept it. Check `goal_id`, `project_id` and per-seat `operation_id`. Continue via [external handoff (Chinese)](ieh-parent6-external.zh-CN.md); reconcile unclear results rather than opening another Goal.
 
-[0 is a read-only progress channel (Chinese)](ieh-chat0.zh-CN.md), not a seventh seat. Relay messages or replies only when explicitly requested and verifiable in the user's own conversation.
+For a safe handoff later, use the standard `work/<goal_id>` layout beside the connection. Keep only current and historical `grant` or `grant.<connection_id>` files and their `.claim` and `.claim.lock` companions in each `workers/<seat>/` directory. Save results separately. Do not use a custom `--claim-file` for this workflow. Preserve unknown records and reconcile them; never delete them to proceed.
+
+<a id="continuity"></a>
+
+## 7. After work starts: what Dot (0) does
+
+`ieh-dot0 policy` describes the default protocol. It does not schedule checks, create sessions or dispatch work. Use the [operator checklist (Chinese)](ieh-dot-continuity.zh-CN.md) for the local arguments and evidence required below. Root (0) is the user's chat, not another worker. Pass authorized IEH work to 6 verbatim. `6:` marks an explicit relay; handle `0:` locally. Never forward a progress question to a worker.
+
+### “0: What's new? Show me a preview.”
+
+With an active job, **check about every five minutes by default**. Confirm authorized host scheduling, the original private conversation and the current evidence source. If scheduling is unavailable or unconfirmed, say so and handle one-time requests. The installer sets no timer. Stop checking when the work ends, the user asks to stop reports or access is revoked. Stopping reports does not stop work.
+
+Read only existing evidence with `ieh-watch0 status`. **Never contact, wake or pause 6 or seats 1–5 to collect progress or images.** Report substantive changes, blockers or outcomes, not elapsed time. Attach only a new, owner-safe stage preview for this exact project, Goal, epoch, seat, operation and version. Use `ieh-watch0 image` with the current identifiers and expected digest, verify the returned bytes and recheck the scope. Label the recording time. An earlier preview does not prove current activity. If the image fails validation, omit it. Do not resend the same picture with another update. With uncertain delivery, reconcile the original message rather than trying again.
+
+### “0: Queue these next. Picnic: check times. Rain plan: compare indoor venues.”
+
+Interpret the user's intent, names and boundaries, not a numbering pattern. Ask the owner about ambiguous splits. Use `ieh-queue0` in the root's private scope. Preserve the original UTF-8 bytes and order. Enqueue without interrupting 6. **One task at a time:** only after the preceding task is verified complete and 6 is available, release just the first request verbatim. Here, only “Picnic” is sent. “Rain plan” waits for the entire first task's verified completion. Never send the whole queue, paraphrase a task or silently treat a clarification as a new job.
+
+Only a fresh grant permits one handoff. Confirm actual receipt separately from task completion. For a Goal, require verified acceptance of the whole Goal, not an idle agent, a single successful worker, a timeout or an approval. Uncertain receipt, pause or incomplete verification blocks retries and the next item. Check the original records. Queueing does not grant new rights. A read-only progress check must never invoke a queue pump or dispatch.
+
+### “Restart all seats and continue the same Goal.”
+
+Only an **explicit, verified user request** permits a fresh start. A disconnection, slow response or question about restart is not consent. Use `ieh-restart` with the original connection and request. Inventory and reconcile pending work first. Prevent old instances from acting twice; do not replace their original bindings in place. Root creates only a fresh 6. That new 6 creates the five new direct children. Set `fork_turns=none` and match each seat's original model and reasoning effort explicitly. Do not inherit or paste old conversation history. If host evidence or an exact setting is unavailable, stop and report what is missing.
+
+For this explicit restart only: keep `W` as the verified original workspace and `R` as the same authenticated restart event ID digest throughout. Check `ieh-restart status --workspace "$W"`. Only after verifying the user request can the authorized operator run `ieh-restart prepare --workspace "$W" --connection-id "$CID" --request-id "$R" --owner-confirmed`. Do not interrupt a claimed, running or paused operation. Use the returned `next_workspace` as `NEXT`. **Before each host launch** require a fresh, single-use grant:
+
+1. Root requests `ieh-restart launch --workspace "$W" --request-id "$R" --seat 6 --caller root`. Only `granted: true` lets root create the planned 6 once.
+2. The verified new 6 (`NEW6`) registers itself with `ieh-connect parent --workspace "$NEXT" --agent "$NEW6"`. It requests `ieh-restart launch --workspace "$W" --request-id "$R" --seat "$N" --caller "$NEW6"` for one direct child at a time. Only the new 6 may create that child, once, on a fresh grant.
+3. A grant is not a launch. If the result is uncertain or a call repeats, check the host record; never launch twice. Verify the new connection separately under `NEXT` using sections 3 and 4. Do not commit until it has passed 6/6 with verified acceptance evidence, and the host has confirmed each actual fresh instance, direct parent, model and effort.
+
+Only then run `ieh-restart commit --workspace "$W" --request-id "$R" --receipts "$FILE"` with the six real host receipts in a private `0600` file. Read back `status` against the original `W`. On confirmed success, switch to `NEXT`. For the continuing Goal, use `parent/key.<new connection_id>` for the new parent and `workers/<seat>/grant.<new connection_id>` for each corresponding child. The old paths are never redirected. Verify that the handoff preserved the original Goal and mode, authorized checkpoints, pending operations and queue order. A prepared plan or local success code alone is not a completed restart. Continue confirmed, authorized work only. Keep paused and approval-pending items on hold, and reconcile unknown outcomes without replay. Never open a replacement Goal. **Cancellation requires a separate explicit instruction identifying that Goal.**

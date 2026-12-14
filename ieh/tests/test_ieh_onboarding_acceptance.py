@@ -61,7 +61,7 @@ class ReleaseSurface(unittest.TestCase):
         paths = {row["path"] for row in doc["files"]}
         self.assertEqual(len(paths), len(doc["files"]))
         required = {
-            GUIDE, "bin/ieh-onboard", "bin/ieh-onboard-dot", "README.md", "skills/ieh-init/SKILL.md",
+            GUIDE, "docs/ieh-dot-continuity.zh-CN.md", "bin/ieh-onboard", "bin/ieh-onboard-dot", "README.md", "skills/ieh-init/SKILL.md",
             "docs/ieh-connect.zh-CN.md", "docs/ieh-connect.en.md",
             "docs/ieh-help.zh-CN.md", "docs/ieh-help.en.md",
             "docs/ieh-manual.zh-CN.md", "docs/ieh-manual.en.md",
@@ -89,6 +89,34 @@ class ReleaseSurface(unittest.TestCase):
         ):
             self.assertRegex(body, topic)
 
+    def test_owner_and_host_agree_on_progress_queue_and_restart(self):
+        guide = text(PACKAGE / GUIDE)
+        anchors = re.findall(r'<a id="([^"]+)"></a>', guide)
+        self.assertEqual(len(anchors), len(set(anchors)))
+        for target in re.findall(r"\]\(#([^)]+)\)", guide):
+            self.assertIn(target, anchors)
+        for name in ("progress", "queue", "restart"):
+            self.assertIn(name, anchors)
+        self.assertIn("不联系 6 号或 1–5 号", guide)
+        self.assertIn("阶段性成品图", guide)
+        self.assertIn("宿主", guide)
+        self.assertIn("不继承旧聊天", guide)
+        self.assertIn("原目标", guide)
+        self.assertNotRegex(guide, r"每 5 分钟[^\n]*默认不开")
+        docs = PACKAGE / "docs"
+        checklist = text(docs / "ieh-dot-continuity.zh-CN.md")
+        for topic in ("--safe-for-owner", "confirm-absent", "--owner-confirmed",
+                      "launch --workspace", "--caller root", '--caller "$NEW6"',
+                      "granted: true", "next_workspace", "host_receipt_sha256", "fork_turns=none"):
+            self.assertIn(topic, checklist)
+        for lang in ("en", "zh-CN"):
+            body = text(docs / ("ieh-connect." + lang + ".md"))
+            for topic in ("ieh-dot-continuity.zh-CN.md", "ieh-watch0", "ieh-queue0",
+                          "ieh-restart", "launch", "granted: true", "fork_turns=none", 'id="continuity"'):
+                self.assertIn(topic, body)
+            for stale in ("checks (off by default)", "默认不开"):
+                self.assertNotIn(stale, body)
+
     def test_all_language_entries_still_route_to_the_packaged_operator(self):
         docs = PACKAGE / "docs"
         sources = [PACKAGE / "README.md"] + sorted((docs / "i18n").glob("README.*.md"))
@@ -105,7 +133,8 @@ class ReleaseSurface(unittest.TestCase):
             # A working binary without the install-time handoff is not onboarding.
             for term in ("install-ieh.py", "ieh-onboard-dot", "next", "observe", "0/6"):
                 self.assertIn(term, text(operator), operator.name)
-        for page in sources + [PACKAGE / "skills/ieh-init/SKILL.md", docs / "i18n/README.md"] + [
+        for page in sources + [PACKAGE / "skills/ieh-init/SKILL.md", docs / "i18n/README.md",
+                              docs / "ieh-dot-continuity.zh-CN.md"] + [
             docs / ("ieh-" + part + "." + lang + ".md")
             for lang in ("zh-CN", "en") for part in ("connect", "help", "manual")
         ]:
@@ -281,6 +310,13 @@ class OwnerHandoff(unittest.TestCase):
                      "原对话|原会话", "批准|审批", "开工", "本人|你", "直属",
                      "离线", "去噪", "恢复|接续", "模型", "接通"):
             self.assertRegex(brief, part)
+        for topic in ("默认约每 5 分钟", "只读", "不找工位", "阶段性成品图", "宿主调度",
+                      "安装不设定时任务", "排队", "原文", "下一条", "重启所有工位",
+                      "明确要求", "不继承旧聊天", "父子关系", "思考档位", "原目标",
+                      "队列", "不重派", "取消目标"):
+            self.assertIn(topic, brief)
+        self.assertNotIn("默认不开", brief)
+        self.assertFalse((self.prefix / "queue").exists())
         self.assertNotIn("ieh-help start", brief)
         self.assertNotIn("6/6 已接通", brief)
         self.assertEqual(self.status()["installation_id"], first["installation_id"])

@@ -10,8 +10,8 @@
     {
       "mode": "0o644",
       "path": "README.md",
-      "sha256": "90111f517a8fdff151e6c600354b9f93ad0cc446daad459c335c0d971308217d",
-      "size": 8837
+      "sha256": "3a51a8d9fa01a5861847a0af4f4f7d714fbc74d55ff17349fcb59816c36c0328",
+      "size": 9428
     },
     {
       "mode": "0o644",
@@ -54,6 +54,12 @@
       "path": "bin/ieh-connected-goal",
       "sha256": "c2bfa16d6b3f167b78653b2e70de3cb4a7f53f9c6fff510417921e3fd8770140",
       "size": 149
+    },
+    {
+      "mode": "0o755",
+      "path": "bin/ieh-dot0",
+      "sha256": "78d9380fcd9bba4b777ec620cdb833d637968e76fe6a15d92238b010ca0c523b",
+      "size": 139
     },
     {
       "mode": "0o755",
@@ -207,6 +213,18 @@
     },
     {
       "mode": "0o755",
+      "path": "bin/ieh-queue0",
+      "sha256": "7250e4b500463aec0c4a1259c0f538acebf096a47b47b96056705398cf99fe77",
+      "size": 151
+    },
+    {
+      "mode": "0o755",
+      "path": "bin/ieh-restart",
+      "sha256": "a956e7f1a026293cb3cee3ca87d44303b6d66d05dc024d5d65b4455dc7ecdb06",
+      "size": 142
+    },
+    {
+      "mode": "0o755",
       "path": "bin/ieh-seat-bridge",
       "sha256": "1570fcf779101e3ec9e0c9ed8e17574a86f13b03b1ae65bcc1f073f8cb991c91",
       "size": 134
@@ -270,6 +288,12 @@
       "path": "bin/ieh-training-review",
       "sha256": "dfca7bad952c2f9d6831c21e7db026a440eebc32f63d8ce926fe1131e0d6c0a3",
       "size": 138
+    },
+    {
+      "mode": "0o755",
+      "path": "bin/ieh-watch0",
+      "sha256": "26689adaae5a41ed6539b1cd0aa43faac759b5cbfb8cc5843686e4e9c926d503",
+      "size": 173
     },
     {
       "mode": "0o755",
@@ -364,8 +388,8 @@
     {
       "mode": "0o644",
       "path": "docs/i18n/README.en.md",
-      "sha256": "66b66c93a2e99a0b620077f11664da861489cbbebe6b1bfcd9bcf0219340dea7",
-      "size": 17513
+      "sha256": "539d4a8d79a41903dc0b2f2ca58804fa916e835c09ac6cba545719caeafdd91b",
+      "size": 18754
     },
     {
       "mode": "0o644",
@@ -424,20 +448,26 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-connect.en.md",
-      "sha256": "4273cd26821939a74d238ad18211a656eefb6f1d3980004e24dcdb31ab117902",
-      "size": 21781
+      "sha256": "fba237242d5aead5bcb7b3fbbd022a998cf32070f4ab941da31739014fe4791d",
+      "size": 28329
     },
     {
       "mode": "0o644",
       "path": "docs/ieh-connect.zh-CN.md",
-      "sha256": "738a9c5137a4d5e66ace66710ea83c0d2e39328a3819607e9e2876f370e2064a",
-      "size": 19055
+      "sha256": "9ac9a68e9bea6fba0684f798d2792c79e44a24571e1b31a278a9a0dfa26255b4",
+      "size": 21997
     },
     {
       "mode": "0o644",
       "path": "docs/ieh-connected-goal.zh-CN.md",
       "sha256": "de7d021c5eaabec15b1366211b48584df7e3f6e34596a27d449f0c0e7a359efe",
       "size": 5455
+    },
+    {
+      "mode": "0o644",
+      "path": "docs/ieh-dot-continuity.zh-CN.md",
+      "sha256": "b043e06496a98239d78e98dabc7fa189dea909eb5674afb01f466c0cfb9eccb4",
+      "size": 21450
     },
     {
       "mode": "0o644",
@@ -514,8 +544,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-help.zh-CN.md",
-      "sha256": "cd6a8295f1cc9601db60224c22efed6bd7fd5482f17fbfd74e6158a921ff32a4",
-      "size": 11163
+      "sha256": "3a5d26ba1184a4f29a6bf7ce34f2d09180b3b396600b53038b106dc11d51cf4b",
+      "size": 11541
     },
     {
       "mode": "0o644",
@@ -808,8 +838,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-user-guide.zh-CN.md",
-      "sha256": "65db0d68e2a015aec579d94b6696b2572986ed1bd5d68d2930faeb4e3cf42b6f",
-      "size": 19234
+      "sha256": "034f6e752454dde8192dc30a87b5fdb2af935e5e102998be7355900c0c84f03d",
+      "size": 23562
     },
     {
       "mode": "0o644",
@@ -880,8 +910,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_connect.py",
-      "sha256": "7ee19778be93054ed7695e0d109f5b26d39285134c4917d13cd33d11e19f142b",
-      "size": 20911
+      "sha256": "d8b5533ec1fef94d316d45088442b55d1821105536d5fab500bbfef5b8c6c782",
+      "size": 21521
     },
     {
       "mode": "0o644",
@@ -898,8 +928,14 @@
     {
       "mode": "0o644",
       "path": "server/ieh_connected_goal.py",
-      "sha256": "112f52067d1531b5bdf92d2b92488802d68e50a7147a9e0ff4bc30a7463ac25f",
-      "size": 12088
+      "sha256": "70bea61c7532898342352ff3d30a2f8dd2e7dc8a60678d45841b5d5e735de541",
+      "size": 13530
+    },
+    {
+      "mode": "0o644",
+      "path": "server/ieh_dot0.py",
+      "sha256": "c2a36bba841485c413ddd2b2e918780f6f3bba74ae8a72502ee59fab60bd83e9",
+      "size": 5709
     },
     {
       "mode": "0o644",
@@ -1156,8 +1192,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_onboard.py",
-      "sha256": "c42a1f024d2b90de31d54ed3fb7397726cca445f97e8714559985478fb92e009",
-      "size": 14041
+      "sha256": "8b8271be4af65bd469ff6d6af69316a5cf1961a0fc01cc9ae5d847071c062004",
+      "size": 14283
     },
     {
       "mode": "0o644",
@@ -1383,6 +1419,24 @@
     },
     {
       "mode": "0o644",
+      "path": "server/ieh_queue0.py",
+      "sha256": "8555f03678386f889bd89f6cd5aeb7cc153813af1a9a4648545bb6209cb16209",
+      "size": 31004
+    },
+    {
+      "mode": "0o644",
+      "path": "server/ieh_restart.py",
+      "sha256": "5e48d9ab8f95dc8c76bc7c1123c99a06e072b639492c730ee7b258011c5be91c",
+      "size": 26265
+    },
+    {
+      "mode": "0o644",
+      "path": "server/ieh_restart_transfer.py",
+      "sha256": "3cf4a5d9a02bc2fae819a8b54963189ecc5ea3c7788db787b9055049b164a6e7",
+      "size": 23540
+    },
+    {
+      "mode": "0o644",
       "path": "server/ieh_seat_bridge.py",
       "sha256": "89528377bca201db39af430a0fc9b501775b267c941c6efeaa1ac86f46595ace",
       "size": 23401
@@ -1587,6 +1641,12 @@
     },
     {
       "mode": "0o644",
+      "path": "server/ieh_watch0.py",
+      "sha256": "1fcce5003cbdcb8984e01941e585bee6f04e2f8c46cd598cc1dbc533c6bf3dc8",
+      "size": 26275
+    },
+    {
+      "mode": "0o644",
       "path": "server/ieh_workbench_image.py",
       "sha256": "b0a628897214093437b7034ca94e50894f727b33b41d10bed9b1608ca00b6ae7",
       "size": 16629
@@ -1779,6 +1839,12 @@
     },
     {
       "mode": "0o644",
+      "path": "tests/test_ieh_dot_continuity_acceptance.py",
+      "sha256": "2efe3d74e21a8bbe081ba6446a0ba9fd515004097adb39e6d85fac17a29da219",
+      "size": 49404
+    },
+    {
+      "mode": "0o644",
       "path": "tests/test_ieh_frame_review_contrast.py",
       "sha256": "922a4d5de2e7304f9849b09f81e646f9e955767a93783da2571efe06d8296c22",
       "size": 13940
@@ -1858,8 +1924,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_onboarding_acceptance.py",
-      "sha256": "d69ee7952df64912bdbfbaf0b17e8a44f23869211db38700dbf4f969da3fca27",
-      "size": 23776
+      "sha256": "fd26af3041b0141b5b830d4074169b29d24772ca84a6f9447fb10c16eccdd376",
+      "size": 26004
     },
     {
       "mode": "0o644",
@@ -1953,6 +2019,24 @@
     },
     {
       "mode": "0o644",
+      "path": "tests/test_ieh_queue0.py",
+      "sha256": "9a67c514fcf63c0c613945b84d8db08f079ed7a8b83efbc7ae19d1c18bf89ca0",
+      "size": 26732
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_restart_install.py",
+      "sha256": "0a896579bdeee7f13ad795ba25810ef0a507cf2c21d297249857ab2142f88dee",
+      "size": 5413
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_restart_transfer.py",
+      "sha256": "11f54906d02a6944f9d47e45a8690e3493a39b0219adabcfde957047f4a71373",
+      "size": 18864
+    },
+    {
+      "mode": "0o644",
       "path": "tests/test_ieh_seat_checkpoint_view.py",
       "sha256": "8d33044ef2a23a3ca17dad0d5b25d942ed6d35f274015d533e6c8cbaea5ed9d3",
       "size": 6400
@@ -1992,6 +2076,12 @@
       "path": "tests/test_ieh_training_mode_manual.py",
       "sha256": "43d66316aeec5a5c6a1b9d95ca21fa10c9d2eb455b36fa1d2c09ae2c10bf8ba3",
       "size": 3315
+    },
+    {
+      "mode": "0o644",
+      "path": "tests/test_ieh_watch0.py",
+      "sha256": "80f5825d6e1449cb69553603c5abdff0298ced55fdaaff5aa22c53f08032df5b",
+      "size": 15797
     },
     {
       "mode": "0o644",
