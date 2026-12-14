@@ -146,13 +146,17 @@ def private_prefix(prefix, pin):
 
         def compatible():
             entries = set(os.listdir(fd))
-            need(entries <= {"current", "releases", ".install.lock", "connection", "work"}, conflict)
+            need(entries <= {"current", "releases", ".install.lock", "connection", "work", "onboarding"}, conflict)
             if "current" in entries:
                 cur = os.stat("current", dir_fd=fd, follow_symlinks=False)
                 need(stat.S_ISLNK(cur.st_mode) and cur.st_uid == os.geteuid()
                      and os.readlink("current", dir_fd=fd) == "releases/" + pin, conflict)
             else:
                 need(not entries & {"connection", "work"}, conflict)
+            if "onboarding" in entries:
+                state = os.stat("onboarding", dir_fd=fd, follow_symlinks=False)
+                need("releases" in entries and ".install.lock" in entries and stat.S_ISDIR(state.st_mode)
+                     and state.st_uid == os.geteuid() and stat.S_IMODE(state.st_mode) == 0o700, conflict)
             if "work" in entries:
                 need("connection" in entries, conflict)
                 work = os.stat("work", dir_fd=fd, follow_symlinks=False)
@@ -189,6 +193,56 @@ def private_prefix(prefix, pin):
         os.close(fd)
 
 
+def first_delivery(prefix, pin, existing):
+    """Seed a pristine marker before the first activation, never on a retry.
+
+    A repeat installer can observe the host ledger, not reset it. In particular
+    a lost receipt or audience cannot be repaired by repeating the installer.
+    """
+    parent = os.open(prefix, DIR)
+    try:
+        if not existing:
+            try:
+                os.mkdir("onboarding", 0o700, dir_fd=parent)
+                os.fsync(parent)
+            except FileExistsError:
+                pass
+        fd = os.open("onboarding", DIR, dir_fd=parent)
+        try:
+            st = os.fstat(fd)
+            need(st.st_uid == os.geteuid() and stat.S_IMODE(st.st_mode) == 0o700,
+                 "onboarding_directory_invalid")
+            initial = json.dumps({"first_for": pin, "directory": str(st.st_ino)},
+                                 sort_keys=True).encode() + b"\n"
+            if existing:
+                # A crash between activate and prepare can leave a pristine
+                # seed. Once a host has begun, never recreate a missing
+                # connection underneath its receipts (even an empty dir).
+                old = read(prefix / "onboarding/state.json", 8192)
+                if old != initial:
+                    scope = os.open("connection", DIR, dir_fd=parent)
+                    try:
+                        need("connect.json" in os.listdir(scope), "onboarding_scope_missing")
+                    finally:
+                        os.close(scope)
+                return
+            entries = os.listdir(fd)
+            if not entries:
+                mode = FLAGS | os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                with os.fdopen(os.open("state.json", mode, 0o600, dir_fd=fd), "wb") as f:
+                    f.write(initial)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.fsync(fd)
+            else:
+                need(entries == ["state.json"] and read(prefix / "onboarding/state.json", 512) == initial,
+                     "onboarding_record_conflict")
+        finally:
+            os.close(fd)
+    finally:
+        os.close(parent)
+
+
 def install(a):
     need(sys.platform == "linux" and sys.version_info >= (3, 10), "linux_python_310_required")
     need(sys.flags.isolated and sys.flags.no_site, "run_python_with_I_B_S")
@@ -210,6 +264,8 @@ def install(a):
     with private_prefix(a.prefix, pin) as existing:
         if not existing:
             bundle("stage")
+        first_delivery(a.prefix, pin, existing)
+        if not existing:
             bundle("activate", "--expect-current", "none")
         check = bundle("status")
         need(check["status"] == "current_verified" and verified["files"] == check["files"],
@@ -224,8 +280,15 @@ def install(a):
         need(report.get("schema") == "ieh.connect/v1" and report.get("native_host_connected") is False
              and report.get("automatic_dispatch") is False and report.get("task_authorized") is False,
              "connection_unconfirmed")
+        # Separate from connector next_actions: no host identity, task or
+        # worker request is a precondition for a private first-use guide.
+        guide = proc([a.prefix / "releases" / pin / "ieh/bin/ieh-onboard",
+                      "status", "--prefix", a.prefix])
+        need(guide.get("schema") == "ieh.onboarding/v1" and guide.get("manifest_sha256") == pin
+             and guide.get("granted") is False and guide.get("automatic_dispatch") is False
+             and guide.get("installation") == "current_verified", "onboarding_unconfirmed")
         bundle("status")
-    return {**report, **INFO, "installation": "current_verified", "manifest_sha256": pin,
+    return {**report, **INFO, "onboarding": guide, "installation": "current_verified", "manifest_sha256": pin,
             "files": check["files"], "workspace_suffix": "connection",
             "launcher_suffix": "current/ieh/bin/ieh-connect", "reused_release": existing}
 

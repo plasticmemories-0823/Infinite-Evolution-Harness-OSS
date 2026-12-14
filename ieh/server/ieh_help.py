@@ -1,4 +1,4 @@
-"""Read-only IEH help and manual, plus existing first-use onboarding. No runner is loaded."""
+"""Read-only IEH help and manual, plus optional local denoise setup. No runner is loaded."""
 
 from __future__ import annotations
 
@@ -65,19 +65,19 @@ INTRO = {
             "verification": "verified_local_data_only",
         },
     ],
-    "privacy": "帮助和手册不联网。首次开始使用时会在本机记录引导并尝试准备固定去噪文件；不开工、不调用模型。",
+    "privacy": "帮助和手册不联网。可选的 start 只在本机记录去噪准备步骤，在线时可下载指定文件。它不负责 Dot 首装说明，不开工、不调用模型。",
     "image_binding": "生图：保存配置 ~asenvcfg_ 和运行时 ~cecfg_ 不是别名。可信宿主须核对任务、已选保存配置与当前运行实例的关联；无证据只预检、不发请求。",
 }
 REASONS = {
-    "state_not_configured": "先指定私有本机状态目录，然后再明确开始。仍可以随时打开帮助。",
+    "state_not_configured": "查看或记录可选的去噪准备步骤，需指定私有本机状态目录。仍可以随时打开帮助。",
     "private_state_unavailable": "无法安全使用本机状态目录；请检查目录是否为当前用户所有、未向他人开放、未使用链接。帮助仍可打开。",
-    "configuration_invalid": "无法读取符合本机限制的配置；没有记录首启，也没有启动任务。帮助仍可打开。",
+    "configuration_invalid": "无法读取符合本机限制的配置；没有记录去噪准备步骤，也没有启动任务。帮助仍可打开。",
     "manual_unavailable": "完整手册文件不可读；仍可用 ieh-help help 查看简明引导。",
 }
 
 
 EN_REASONS = {
-    "state_not_configured": "Choose a private local onboarding directory first. Help is still available.",
+    "state_not_configured": "Choose a private local directory for the optional denoise step. Help is still available.",
     "private_state_unavailable": "The local state directory is unsafe or inaccessible. Use an owner-only directory, not a symlink. Help is still available.",
     "configuration_invalid": "The local configuration could not be read safely. Nothing was started or recorded. Help is still available.",
     "manual_unavailable": "The requested manual cannot be read. Try ieh-help quick for a short guide.",
@@ -95,7 +95,7 @@ EN_INTRO = {
         {**INTRO["modes"][2], "label": "Training", "description": "Off by default. Independent evaluation can update isolated advice; no new material means waiting. Manual review is optional. Model weights and the installed release do not change."},
     ],
     "chat0_boundary": "Chat 0 reads authorized status without contacting or waking a worker. Missing evidence stays unconfirmed.",
-    "privacy": "Help and manuals are offline. Explicit onboarding saves a local marker and can prepare the pinned denoise assets. It does not start work or call a model.",
+    "privacy": "Help and manuals are offline. The optional start command records a local denoise step and can download pinned files when online. It does not deliver Dot's first-install guide, start work or call a model.",
     "image_binding": "Image API calls require a trusted link between the selected saved Codex configuration and the current runtime. They are not interchangeable IDs; an unverified binding allows preflight only.",
 }
 TOPIC_IDS = ("goal", "plan", "training", "chat0", "frontend", "goal-recovery")
@@ -372,9 +372,9 @@ def _human(data, *, lang="zh-CN"):
     if data["status"] in {"manual", "topic", "quick"}:
         return data["manual_markdown"]
     if data["status"] == "already_started":
-        return "已记录开始使用，不再自动下载或重复展示。用 ./bin/ieh-help manual 打开完整手册。"
+        return "已记录开始使用本机去噪准备功能，重复 start 不会再次下载。这不是 Dot 首装说明的送达回执。用 ./bin/ieh-help manual 打开本机手册。"
     if data["status"] == "not_started":
-        return "尚未开始使用。你准备好后，运行 ./bin/ieh-help --state 私有状态目录 start。"
+        return "尚未记录可选的本机去噪准备步骤，不影响 Dot 首装说明。若只想离线记录，运行 ./bin/ieh-help --state 私有状态目录 --offline start。"
     if "manual_markdown" in data:
         manual = data["manual_markdown"].strip()
         if "configuration_warning" in data:
@@ -396,9 +396,9 @@ def _human(data, *, lang="zh-CN"):
     if assets.get("status") == "assets_verified":
         rows.append("去噪所需文件已缓存并通过校验；尚未检查程序依赖或能否运行。")
     elif assets.get("status") == "skipped_offline":
-        rows.append("已遵守离线设置，未下载去噪文件。初始化不受影响。")
+        rows.append("已遵守离线设置，未下载去噪文件。仅记录了本机去噪准备步骤。")
     elif assets.get("status") == "preparation_failed":
-        rows.extend(["这次未能准备去噪文件。IEH 已正常初始化。",
+        rows.extend(["这次未能准备去噪文件。仅记录了本机去噪准备步骤。",
                      "官方源码：" + assets["source_url"], "官方权重发布：" + assets["weight_release_url"]])
     rows.append("用 ./bin/ieh-help manual 查看完整手册。")
     if "manual_warning" in data:
@@ -415,9 +415,9 @@ def _human_en(data):
     if status in {"manual", "topic", "quick"}:
         return data["manual_markdown"]
     if status == "already_started":
-        return "Onboarding is already recorded. Repeating start will not fetch files again. Use ./bin/ieh-help --lang en manual."
+        return "The optional local denoise step is already recorded. Repeating start will not fetch files again. This is not a receipt for Dot's first-install guide. Use ./bin/ieh-help --lang en manual."
     if status == "not_started":
-        return 'Onboarding has not been recorded. To start offline: ./bin/ieh-help --lang en --state "$ONBOARDING_STATE" --offline start'
+        return 'The optional local denoise step has not been recorded. It is not required for the Dot guide. To record it offline: ./bin/ieh-help --lang en --state "$ONBOARDING_STATE" --offline start'
     warning = "The local configuration could not be read. Any model shown is just the default request."
     if "manual_markdown" in data:
         return (warning + "\n\n" if "configuration_warning" in data else "") + data["manual_markdown"].strip()
@@ -433,9 +433,9 @@ def _human_en(data):
     if assets.get("status") == "assets_verified":
         rows.append("The pinned denoise files are cached and verified. Runtime dependencies were not checked.")
     elif assets.get("status") == "skipped_offline":
-        rows.append("Offline mode: no denoise files were downloaded. Onboarding still succeeded.")
+        rows.append("Offline mode: no denoise files were downloaded. Only the local denoise step was recorded.")
     elif assets.get("status") == "preparation_failed":
-        rows.append("Denoise files could not be prepared. Onboarding still succeeded.")
+        rows.append("Denoise files could not be prepared. Only the local denoise step was recorded.")
     rows.append("Full manual: ./bin/ieh-help --lang en manual")
     if "manual_warning" in data:
         rows.insert(0, EN_REASONS["manual_unavailable"])
@@ -467,14 +467,14 @@ def emit(action, *, state=None, config=None, offline=False, lang="zh-CN", topic=
 def main(argv=None):
     parser = _Parser(
         prog="ieh-help", allow_abbrev=False,
-        description="Local IEH help, manual and onboarding / IEH 本机帮助、手册与首启。不启动任务或调用模型。",
+        description="Local IEH help, manual and optional denoise setup / IEH 本机帮助、手册与可选去噪准备。不启动任务或调用模型。",
         epilog="Quick / 速览: ieh-help quick. Topics / 专题: ieh-help help plan. Manual / 手册: ieh-help --lang en manual.",
     )
     parser.add_argument("--config", type=Path, default=os.getenv("IEH_CONFIG") or None,
                         help="private operator config / 私有操作员配置 (IEH_CONFIG)")
     parser.add_argument("--state", type=Path, default=os.getenv("IEH_STATE") or None,
                         help="private absolute state directory / 私有本机绝对目录 (IEH_STATE)")
-    parser.add_argument("--offline", action="store_true", help="no downloads during start / 首启不下载 (IEH_OFFLINE=1)")
+    parser.add_argument("--offline", action="store_true", help="no downloads during start / 可选的 start 不下载文件 (IEH_OFFLINE=1)")
     add_help_navigation_arguments(parser)
     parser.add_argument("action", choices=("help", "status", "start", "manual", "quick"), nargs="?", default="help")
     parser.add_argument("topic", choices=TOPIC_KEYS, nargs="?", help="optional topic for help / 可选帮助专题")

@@ -4,6 +4,12 @@
 
 ## Envoyez cette phrase à Dot
 
+> Installe IEH à partir de ce dépôt. https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+
+À la première installation réussie, Dot doit expliquer le fonctionnement dans la conversation d’origine. Avec votre autorisation, il doit enregistrer le [guide complet en chinois simplifié](../ieh-user-guide.zh-CN.md) dans votre bibliothèque et le joindre au message. En cas de blocage, il doit préciser l’étape manquante et où trouver la copie locale. Pas besoin de lancer `start`. Le programme d’installation local et le guide n’attribuent aucune tâche, ne réveillent aucun agent et ne font appel à aucun modèle.
+
+**Pour installer IEH et vérifier les six postes**, envoyez plutôt cette demande :
+
 > Suis le guide de connexion du dépôt pour installer IEH sur cet ordinateur, connecter les six postes externes, vérifier chaque poste et me donner le résultat : https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
 Dot doit avoir accès au dépôt, à l’espace Linux choisi et à un hôte capable de répertorier et de lancer de vrais agents. Vous n’avez ni commande à saisir ni configuration MCP à faire. Le lancement des agents peut consommer votre quota. [Guide pour Dot (en anglais)](../ieh-connect.en.md) · [中文](../ieh-connect.zh-CN.md)

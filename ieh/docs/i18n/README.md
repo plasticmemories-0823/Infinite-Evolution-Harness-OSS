@@ -4,6 +4,8 @@
 
 新增语种使用 `README.<BCP-47>.md`，保留全语言导航，并在同一改动中更新中文主文、现有各语言及本页的互链。使用 UTF-8；语言可本地化，命令、参数、JSON 字段、错误码和证据名保持原样。第一优先是把用法、停机行为和需要的授权表达准确，不逐字翻译产品名或夸大已实现的能力。
 
+[完整中文使用说明书 / User guide in Simplified Chinese](../ieh-user-guide.zh-CN.md) · [给 Dot 的接入手册](../ieh-connect.zh-CN.md) · [Host instructions in English](../ieh-connect.en.md)
+
 ## 同步检查 / Keep the same release facts
 
 | 每一种语言都要保留 | In every language |
