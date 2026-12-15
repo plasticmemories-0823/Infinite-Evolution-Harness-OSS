@@ -1,6 +1,7 @@
-"""Bounded, read-only Dot 0 entrypoint. No scheduler, watcher thread or host calls.
+"""Dot 0 read-only audit and a narrow optional local process-recovery request.
 
-The holder of the original private conversation owns delivery and scheduling.
+No scheduler, watcher thread, work dispatch or native host calls. The holder
+of the original private conversation owns delivery and scheduling.
 Only the existing external receipt lane and explicitly released stage records
 can inform an update. Never prompt a worker to generate a missing report.
 """
@@ -27,7 +28,13 @@ def policy():
                    original_private_audience_only=True, missing_evidence="report_unknown_no_ping",
                    include_released_images=True, seat_order=[6, 1, 2, 3, 4, 5],
                    command="ieh-dot0 watch", producer="ieh-watch0 register",
-                   image_reader="ieh-watch0 image"),
+                   child_draft_publisher="ieh-watch0 release by Parent 6", image_reader="ieh-watch0 image"),
+        parent6_fault=dict(command="ieh-dot0 fault-audit", read_only=True, exact_goal_epoch_required=True,
+                           native_same_seat_resume_supported=False, resume_performed=False,
+                           alternate_worker_or_host_restart=False),
+        local_parent_watcher_recovery=dict(request="ieh-dot0 restart-local", status="ieh-dot0 restart-local-status",
+                           requires_registered_supervisor=True, max_attempts_per_grant=1,
+                           native_same_seat_resume_supported=False, worker_dispatch=False),
         restart=dict(explicit_only=True, fork_turns="none", preserve_goal=True,
                      preserve_roles=True, preserve_model_and_effort=True, allow_downgrade=False,
                      parent=6, direct_children=[1, 2, 3, 4, 5], command="ieh-restart",
@@ -55,6 +62,27 @@ def watch(state, goal_id, project_id, previous=None):
     token = sha(canonical(stable))
     return dict(current, changed=token != previous, update_sha256=token, worker_contacts=0,
                 scheduling_performed=False, delivery_performed=False, automatic_dispatch=False)
+
+
+def fault_audit(state, goal_id, project_id, expected_epoch):
+    """Exact ledger-only fault check; not proof that a native seat died."""
+    from ieh_watch0 import read_status
+    if not expected_epoch.isdecimal() or not 1 <= len(expected_epoch) <= 19:
+        raise Usage()
+    now = read_status(state, goal_id, project_id, include_stage=False)
+    ok = now["status"] == "observed" and now["goal_epoch"] == int(expected_epoch)
+    result = dict(schema="ieh.dot0/v1", status="fault_audit_observed" if ok else "unverified",
+                  goal_id=goal_id, project_id=project_id, goal_epoch=now["goal_epoch"] if ok else None,
+                  goal_status=now["goal_status"] if ok else None,
+                  parent6_fault_confirmed=False, old_execution_exit_confirmed=False,
+                  native_same_seat_resume_supported=False, resume_performed=False, read_only=True,
+                  worker_contacts=0, automatic_dispatch=False, host_restart_performed=False)
+    if ok:
+        # Refer only to existing exact receipts, never stage contents, full
+        # Plan/Goal text, copies of worker artifacts, or parent credentials.
+        result["checkpoints"] = [{k: row[k] for k in ("seat","operation_id","round","receipt","historical")}
+                                 for row in now["seats"] if row["receipt"] or row["historical"]]
+    return result
 
 
 def collect(state, goal_id, project_id, previous=None, delivered_images=()):
@@ -98,12 +126,28 @@ def main(argv=None):
     subs = p.add_subparsers(dest="command", required=True)
     subs.add_parser("policy", allow_abbrev=False)
     w = subs.add_parser("watch", allow_abbrev=False)
-    for opt in ("state", "goal-id", "project-id", "previous"):
-        w.add_argument("--" + opt, action=Once, required=opt != "previous")
+    a = subs.add_parser("fault-audit", allow_abbrev=False)
+    for entry in (w, a):
+        for opt in ("state", "goal-id", "project-id"):
+            entry.add_argument("--" + opt, action=Once, required=True)
+    w.add_argument("--previous", action=Once)
+    a.add_argument("--expected-epoch", action=Once, required=True)
+    for verb in ("restart-local", "restart-local-status"):
+        pane = subs.add_parser(verb, allow_abbrev=False)
+        pane.add_argument("--recovery-grant", type=Path, action=Once, required=True)
     try:
         o = p.parse_args(argv)
-        result = policy() if o.command == "policy" else watch(o.state, o.goal_id, o.project_id, o.previous)
-        code = 0 if result["status"] in ("policy", "observed") else 4
+        if o.command == "policy":
+            result = policy()
+        elif o.command == "fault-audit":
+            result = fault_audit(o.state, o.goal_id, o.project_id, o.expected_epoch)
+        elif o.command in ("restart-local", "restart-local-status"):
+            from ieh_parent6_local_recovery import request_once
+            result = request_once(o.recovery_grant, observe=o.command == "restart-local-status")
+        else:
+            result = watch(o.state, o.goal_id, o.project_id, o.previous)
+        code = 0 if result["status"] in ("policy", "observed", "fault_audit_observed",
+                                          "restarted", "no_recorded_attempt") else 4
     except Exception as exc:
         result = dict(schema="ieh.dot0/v1", status="unverified", worker_contacts=0,
                       changed=False, automatic_dispatch=False, read_only=True)

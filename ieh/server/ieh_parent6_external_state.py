@@ -135,9 +135,8 @@ def _rules(raw_rules):
 class _AtomicLedger(Parent6State):
     """Run existing transition rules inside the extension's single transaction.
 
-    One private branch can spend an already verified worker admission for the
-    exact claim or independently verified auto-next transition. No parent token
-    is read, reproduced, accepted over this branch, or sent to the worker.
+    The private branch spends an already verified worker admission only for
+    its one exact claim. Only the enrolled parent authorizes a new round.
     """
 
     def __init__(self, base, tx, *, allowed_goal=None, verifier=None):
@@ -152,11 +151,20 @@ class _AtomicLedger(Parent6State):
         _need(not bootstrap, "external_internal_bootstrap_refused")
         yield self._conn
 
+    def _require_standalone_writer(self, tx, goal_id):
+        # Every public external transition has already authenticated and
+        # bound its route in this same transaction (initialize enrolls it).
+        _need(tx is self._conn, "external_internal_scope_mismatch")
+
     def _owner(self, tx, goal_id, parent_authority):
         if parent_authority is _ONLY_IN_THIS_TRANSACTION:
             _need(tx is self._conn and self._allowed_goal == goal_id, "external_internal_scope_mismatch")
             return self._goal(tx, goal_id)
         return Parent6State._owner(tx, goal_id, parent_authority)
+
+    def authorize_round(self, goal_id, *, parent_authority, **scope):
+        _need(parent_authority is not _ONLY_IN_THIS_TRANSACTION, "worker_cannot_authorize_round")
+        return super().authorize_round(goal_id, parent_authority=parent_authority, **scope)
 
 
 class Parent6ExternalState:
@@ -432,8 +440,14 @@ class Parent6ExternalState:
                   "operation_not_offered_to_this_worker")
         return self._op_view(tx, route, self._row(tx, op["operation_id"]), op["disposition"])
 
+    def _verify_review_artifact(self, tx, route, goal, previous, result):
+        # The file-backed, pinned production adapter supplies this. A bare
+        # ledger must not attest that the original worker artifact is present.
+        raise StateError("parent6_original_artifact_verifier_unavailable")
+
     def offer_round(self, goal_id, *, project_id, seat, binding_id, expected_round, request_id,
-                    parent_authority, expected_epoch=None, after_operation_id=None):
+                    parent_authority, expected_epoch=None, after_operation_id=None,
+                    review_verdict_sha256=None):
         self._kid(seat)
         with self._base._tx(write=True) as tx:
             route, goal = self._owner(tx, goal_id, project_id, parent_authority)
@@ -441,10 +455,44 @@ class Parent6ExternalState:
             grant = self._grant(tx, goal_id, seat)
             _need(grant is not None and grant["grant_status"] == "ACTIVE" and grant["binding_id"] == binding_id,
                   "worker_grant_denied")
+            worker = self._base._worker(tx, goal_id, seat)
+            latest = self._base._latest(tx, worker)
+            prior = self._row(tx, after_operation_id) if after_operation_id is not None else latest
+            result = self._result(tx, prior["operation_id"]) if prior is not None else None
+            reviewed = result is not None and result["verdict"] == "UNMET"
+            if reviewed:
+                _id(review_verdict_sha256, _DIGEST, "parent6_exact_unmet_review_required")
+                projected = self._op_view(tx, route, prior)
+                _need(latest is not None and after_operation_id == prior["operation_id"] == latest["operation_id"]
+                      and (prior["goal_id"], prior["seat"], prior["binding_id"], prior["goal_epoch"]) ==
+                          (goal_id, seat, binding_id, expected_epoch)
+                      and expected_epoch == goal["goal_epoch"]
+                      and expected_round == prior["round"] + 1
+                      and prior["status"] == "SUCCEEDED" and prior["authorization"] == "CLOSED"
+                      and prior["dispatch_state"] == "ATTEMPTED"
+                      and projected["worker_generation"] == grant["generation"]
+                      and projected["needs_reconciliation"] is False
+                      and projected["started_source"] == projected["terminal_source"] == SOURCE
+                      and result["needs_parent_review"] == 1 and result["next_operation_id"] is None
+                      and review_verdict_sha256 == result["verdict_evidence_sha256"],
+                      "parent6_exact_unmet_review_required")
+                self._verify_review_artifact(tx, route, goal, prior, result)
+            else:
+                _need(review_verdict_sha256 is None and (result is None or result["verdict"] != "UNEVALUATED"),
+                      "parent6_verified_unmet_result_required")
             op = self._batch(tx).authorize_round(goal_id, seat=seat, binding_id=binding_id,
                         expected_round=expected_round, request_id=request_id, parent_authority=parent_authority,
                         expected_epoch=expected_epoch, after_operation_id=after_operation_id)
-            return self._register_offer(tx, route, grant, op)
+            offered = self._register_offer(tx, route, grant, op)
+            if reviewed:
+                _need(op["disposition"] == "created" and op["after_operation_id"] == after_operation_id,
+                      "parent6_review_cannot_reauthorize")
+                updated = tx.execute("""UPDATE ieh_external_results SET next_operation_id=?,needs_parent_review=0
+                       WHERE operation_id=? AND needs_parent_review=1 AND next_operation_id IS NULL
+                             AND verdict_evidence_sha256=?""",
+                                    (op["operation_id"], after_operation_id, review_verdict_sha256))
+                _need(updated.rowcount == 1, "parent6_review_cannot_reauthorize")
+            return offered
 
     def _work_context(self, route, goal, grant):
         return dict(goal_id=goal["goal_id"], project_id=route["project_id"], goal_text=goal["goal_text"],
@@ -609,7 +657,7 @@ class Parent6ExternalState:
 
     def submit_worker_result(self, goal_id, *, project_id, seat, worker_id, binding_id, worker_grant, round,
                              operation_id, expected_epoch, claim_ticket, submission, proof=None):
-        """Settle this exact attempt and, if independently allowed, offer its successor atomically.
+        """Settle this worker's exact attempt; only the separate parent path can offer work.
 
         Raw submissions are never written to the database. The caller may keep
         its own clearly scoped artifact store, matched to the returned digest.
@@ -636,27 +684,14 @@ class Parent6ExternalState:
             self._record(tx, route, goal, grant, row, receipt_id=receipt_id,
                          sequence=current["last_sequence"] + 1, kind="SUCCEEDED",
                          evidence_sha256=submission_sha, observed_at_ms=now, proof=proof)
-            # Pinned at offer time, never inferred from the worker's "success"
-            # field, from its bearer, or from later changes to configuration.
-            opted_in = offer["continuation_rule_sha256"]
-            repeated = evidence is not None and verdict == "UNMET" and tx.execute(
-                """SELECT 1 FROM ieh_external_results WHERE goal_id=? AND seat=?
-                   AND rule_sha256=? AND verdict='UNMET' AND verdict_evidence_sha256=? LIMIT 1""",
-                (goal_id, seat, route["rules_sha256"], evidence)).fetchone() is not None
-            next_id = None
-            if verdict == "UNMET" and not repeated and opted_in is not None and opted_in == route["rules_sha256"]:
-                req_id = "external-next-" + _digest((operation_id + "/" + evidence + "/" + opted_in).encode("ascii"))
-                new = self._batch(tx, allowed_goal=goal_id).authorize_round(
-                    goal_id, seat=seat, binding_id=binding_id, expected_round=round+1, request_id=req_id,
-                    parent_authority=_ONLY_IN_THIS_TRANSACTION, expected_epoch=expected_epoch,
-                    after_operation_id=operation_id)
-                next_id = self._register_offer(tx, route, grant, new)["operation_id"]
+            # A verified result is a report, even when the parent's rules
+            # were already pinned. This worker transaction has no offer path.
             tx.execute("""INSERT INTO ieh_external_results
                          (operation_id,goal_id,seat,submission_sha256,terminal_receipt_id,rule_sha256,
                           verdict,verdict_evidence_sha256,needs_parent_review,next_operation_id)
                          VALUES (?,?,?,?,?,?,?,?,?,?)""",
                        (operation_id, goal_id, seat, submission_sha, receipt_id, route["rules_sha256"],
-                        verdict, evidence, int(repeated), next_id))
+                        verdict, evidence, int(verdict != "MET"), None))
             return self._result_view(tx, route, self._row(tx, operation_id),
                                      self._result(tx, operation_id), "applied")
 

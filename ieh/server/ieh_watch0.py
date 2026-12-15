@@ -1,9 +1,9 @@
 """Local external-P6 receipt viewer. No model, host, session or message access.
 
-Only the register subcommand authenticates a producer and can write. Each
-publisher explicitly vouches for a single owner-safe summary and (optionally)
-an opaque RGB PNG, not for a path to a file, an arbitrary result or a claim
-that an agent is online. Sidecars never change the goal/worker protocol.
+Child registers stage an exact receipt-bound draft for Parent 6 only.
+Only Parent 6 can inspect a draft and explicitly release its reviewed bytes.
+Audit/status/image readers see released material only. Sidecars never
+change the goal/worker protocol or permit a work dispatch.
 
 Trust boundary: as in the external ledger itself, protect this private
 volume from other users. This is not protection against a hostile same-UID
@@ -285,11 +285,14 @@ def _snapshot(a, fd, credential=None):
                 == a.goal_id == route["goal_text_sha256"])
         if route["rules_json"] is not None:
             require(ext.sha(route["rules_json"].encode("ascii")) == route["rules_sha256"])
-        if credential is not None:
-            if a.seat == 6:
-                ledger._owner(tx, a.goal_id, a.project_id, credential)
-            else:
-                ledger._worker_scope(tx, **ext.args_for(credential))
+        if type(credential) is dict:
+            require(credential["seat"] == a.seat and a.seat in ext.CHILDREN)
+            ledger._worker_scope(tx, **ext.args_for(credential))
+        elif credential is not None:
+            ledger._owner(tx, a.goal_id, a.project_id, credential)
+        parent_key = tx.execute("SELECT parent_authority_hash FROM goals WHERE goal_id=?",
+                                (a.goal_id,)).fetchone()[0]
+        require(type(parent_key) is bytes and len(parent_key) == 32)
         snap = ledger._view(tx, route, admin=False)
         projected = view._project_snapshot(snap, a.goal_id, project_id=a.project_id, now=now,
                                            owner_mount_verified=True)
@@ -311,18 +314,19 @@ def _snapshot(a, fd, credential=None):
                 if n == 6:
                     item.update(status="unknown", reason="coordinator",
                                 parent_start_evidence=ext.digest(route["parent_start_evidence_sha256"]))
-                    key = tx.execute("SELECT parent_authority_hash FROM goals WHERE goal_id=?",
-                                     (a.goal_id,)).fetchone()[0]
+                    key = parent_key
                     binding = [route["parent_start_evidence_sha256"], roster]
                 else:
                     key = _worker(tx, ledger, snap, rows[n], item, now)
                     binding = roster[SEATS.index(n)]
                 if key is not None:
                     require(type(key) is bytes and len(key) == 32)
-                    scope = _digest("scope", a.project_id, a.goal_id, snap["rules_sha256"],
-                                    snap["goal_epoch"], db[:2], binding,
+                    scope = _digest("scope", "parent6-review/v1", a.project_id, a.goal_id,
+                                    snap["rules_sha256"], snap["goal_epoch"], db[:2], binding,
                                     hmac.digest(key, b"watch0:authority-generation", "sha256").hex())
-                    access[n] = scope, hmac.digest(key, ("watch0:" + scope).encode("ascii"), "sha256")
+                    access[n] = (scope,
+                                 hmac.digest(parent_key, ("watch0:release:" + scope).encode("ascii"), "sha256"),
+                                 hmac.digest(key, ("watch0:draft:" + scope).encode("ascii"), "sha256"))
         elif ext.digest(snap["rules_sha256"]):
             _inactive(tx, ledger, snap, result, now)
         else:
@@ -336,14 +340,20 @@ def _name(seat):
     return f".ieh-watch0-{seat}.stage"
 
 
+def _draft_name(seat):
+    return f".ieh-watch0-{seat}.parent6-draft"
+
+
 def _version(scope, stamp):
     return _digest("version", scope, stamp)
 
 
-def _stage(fd, item, access, now, *, image=False):
-    """Pin one private, atomic bulletin. Status never deserializes the pixels."""
-    scope, key = access
-    name = _name(item["seat"])
+def _stage(fd, item, access, now, *, image=False, draft=False):
+    """Read one exact sidecar, never selecting a path from message data."""
+    scope, parent_key, worker_key = access
+    seat = item["seat"]
+    name = _draft_name(seat) if draft else _name(seat)
+    key = worker_key if draft else parent_key
     stamp = _file(fd, name)
     blank = dict(sharing="none", version=_version(scope, stamp))
     if stamp is None:
@@ -356,14 +366,18 @@ def _stage(fd, item, access, now, *, image=False):
         require(0 < n <= MAX_METADATA)
         raw = stream.read(n)
         meta = ext.loads(raw, MAX_METADATA, "invalid_metadata")
-        require(ext.canonical(meta) == raw and set(meta) ==
-                {"schema", "scope", "seat", "inode", "revision", "registered_at_ms", "summary", "image", "tag"})
-        require(meta["schema"] == SCHEMA and meta["seat"] == item["seat"]
-                and meta["inode"] == list(stamp[:2]) and ext.digest(meta["scope"]))
+        require(ext.canonical(meta) == raw and
+                meta.get("schema") == SCHEMA and meta.get("seat") == seat
+                and meta.get("inode") == list(stamp[:2]) and ext.digest(meta.get("scope")))
         if meta["scope"] != scope:
-            # A different epoch/assignment is neither an image nor evidence
-            # of this operation, and is never passed back to the caller.
+            # Historical worker-signed bulletins and other epochs remain on
+            # disk but are never interpreted as Parent 6 releases.
             return blank, None, stamp
+        require(set(meta) == {"schema", "scope", "seat", "inode", "revision", "registered_at_ms",
+                              "summary", "image", "tag", "prior_version", "parent6_review_sha256"})
+        require(ext.digest(meta["prior_version"]) and
+                (ext.digest(meta["parent6_review_sha256"]) if not draft and seat in ext.CHILDREN
+                 else meta["parent6_review_sha256"] is None))
         tag = meta.pop("tag")
         require(ext.digest(tag) and hmac.compare_digest(tag, hmac.digest(
             key, ext.canonical(meta), "sha256").hex()))
@@ -389,8 +403,13 @@ def _stage(fd, item, access, now, *, image=False):
                 require(sha.hexdigest() == info["sha256"])
         require(not stream.read(1) and stamp == _fingerprint(os.fstat(stream.fileno())))
     require(stamp == _file(fd, name))
-    return dict(sharing="registered", summary=summary, image=info,
-                registered_at_ms=meta["registered_at_ms"], version=_version(scope, stamp)), data, stamp
+    fields = dict(sharing="registered", summary=summary, image=info,
+                  registered_at_ms=meta["registered_at_ms"], version=_version(scope, stamp))
+    if draft:
+        fields["prior_version"] = meta["prior_version"]
+    else:
+        fields["parent6_review_sha256"] = meta["parent6_review_sha256"]
+    return fields, data, stamp
 
 
 def _check_snapshot(a, fd, db, stamps, result):
@@ -405,7 +424,7 @@ def _request(state, goal_id, project_id):
     return argparse.Namespace(state=path, goal_id=goal_id, project_id=project_id)
 
 
-def read_status(state, goal_id, project_id):
+def read_status(state, goal_id, project_id, *, include_stage=True):
     """Pass back only validated, owner-facing fields; do not hydrate any presets."""
     a = _request(state, goal_id, project_id)
     try:
@@ -414,7 +433,7 @@ def read_status(state, goal_id, project_id):
             stamps = {}
             for item in result["seats"]:
                 n = item["seat"]
-                if n in access:
+                if include_stage and n in access:
                     try:
                         data, _, stamps[n] = _stage(fd, item, access[n], result["observed_at_ms"])
                         item.update(data)
@@ -457,13 +476,49 @@ def read_image(state, goal_id, project_id, *, seat, operation, version, sha256):
         return raw
 
 
-def _publish(a, fd, entry, credential):
-    # Serialize only publishers. The external ledger, its dispatcher and
-    # readers do not take this flock. No files or locks are made by readers.
+def _review_digest(a, data):
+    return _digest("parent6-review", a.goal_id, a.project_id, a.seat, a.operation, a.version, data)
+
+
+def _draft(a, fd, access, result, db, old):
+    require(a.seat in ext.CHILDREN)
+    item = result["seats"][SEATS.index(a.seat)]
+    data, raw, stamp = _stage(fd, item, access, result["observed_at_ms"], image=True, draft=True)
+    require(data["sharing"] == "registered" and data["prior_version"] == a.version)
+    _check_snapshot(a, fd, db, {a.seat: old}, result)
+    require(_file(fd, _draft_name(a.seat)) == stamp)
+    body = dict(summary=data["summary"], image=data["image"], draft_version=data["version"])
+    return body, raw, _review_digest(a, body)
+
+
+def _publish(a, fd, entry, credential, *, release=False):
+    # The same flock covers one producer's staging and Parent 6 release. It
+    # never extends across a user review or serializes Goal/worker transitions.
     fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    (scope, key), result, _, old, db = _selection(a, fd, credential=credential)
+    access, result, _, old, db = _selection(a, fd, credential=credential)
+    scope, parent_key, worker_key = access
+    is_draft = type(credential) is dict
+    review = None
+    if release:
+        require(not is_draft and ext.digest(a.review_sha256))
+        data, raw, review = _draft(a, fd, access, result, db, old)
+        require(hmac.compare_digest(review, a.review_sha256))
+        entry = data["summary"], raw or b"", data["image"]
+    if is_draft:
+        item = result["seats"][SEATS.index(a.seat)]
+        draft, _, _ = _stage(fd, item, access, result["observed_at_ms"], draft=True)
+        match = draft.get("prior_version") == a.version
+        prior = a.replace_draft_sha256
+        if match:
+            body = dict(summary=draft["summary"], image=draft["image"], draft_version=draft["version"])
+            require(ext.digest(prior) and hmac.compare_digest(prior, _review_digest(a, body)))
+        else:
+            require(prior is None)
+    else:
+        require(getattr(a, "replace_draft_sha256", None) is None)
     summary, png, image = entry
-    name = _name(a.seat)
+    name = _draft_name(a.seat) if is_draft else _name(a.seat)
+    key = worker_key if is_draft else parent_key
     temp = ".w0-" + secrets.token_hex(16)
     descriptor = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | ext.FLAGS, 0o600, dir_fd=fd)
     inode = None
@@ -471,7 +526,8 @@ def _publish(a, fd, entry, credential):
         with os.fdopen(descriptor, "wb") as stream:
             inode = _identity(os.fstat(stream.fileno()))
             meta = dict(schema=SCHEMA, scope=scope, seat=a.seat, inode=list(inode),
-                        revision=secrets.token_hex(32), registered_at_ms=_now(), summary=summary, image=image)
+                        revision=secrets.token_hex(32), registered_at_ms=_now(), summary=summary, image=image,
+                        prior_version=a.version, parent6_review_sha256=review)
             meta["tag"] = hmac.digest(key, ext.canonical(meta), "sha256").hex()
             raw = ext.canonical(meta)
             require(0 < len(raw) <= MAX_METADATA)
@@ -487,10 +543,15 @@ def _publish(a, fd, entry, credential):
         os.fsync(fd)
         published = _file(fd, name)
         require(published[:4] == stamp[:4])
-        _check_snapshot(a, fd, db, {a.seat: published}, result)
-        return dict(schema=SCHEMA, status="registered", seat=a.seat, version=_version(scope, published),
-                    registered_at_ms=meta["registered_at_ms"], image=image, read_only=False,
-                    goal_id=a.goal_id, project_id=a.project_id, background_wake=False)
+        _check_snapshot(a, fd, db, {a.seat: old if is_draft else published}, result)
+        event = dict(schema=SCHEMA, seat=a.seat, operation_id=a.operation,
+                     goal_id=a.goal_id, project_id=a.project_id, read_only=False, background_wake=False)
+        if is_draft:
+            data = dict(summary=summary, image=image, draft_version=_version(scope, published))
+            return dict(event, status="staged_for_parent6_review", version=a.version,
+                        draft_sha256=_review_digest(a, data), visible_to_audit=False)
+        return dict(event, status="registered", version=_version(scope, published),
+                    registered_at_ms=meta["registered_at_ms"], image=image, parent6_review_sha256=review)
     finally:
         if temp is not None:
             try:
@@ -517,6 +578,24 @@ def register(a, stream):
         return _publish(a, fd, entry, credential)
 
 
+def _parent_review(a):
+    _request(a.state, a.goal_id, a.project_id)
+    require(a.seat in ext.CHILDREN)
+    a.parent_key_fd = None
+    authority = ext.parent_secret(a)
+    with ext.private_dir(a.state) as fd:
+        if a.action == "release":
+            require(a.safe_for_owner)
+            return _publish(a, fd, None, authority, release=True)
+        access, result, _, old, db = _selection(a, fd, credential=authority)
+        body, png, review = _draft(a, fd, access, result, db, old)
+        return dict(schema=SCHEMA, status="parent6_review", goal_id=a.goal_id, project_id=a.project_id,
+                    seat=a.seat, operation_id=a.operation, version=a.version, draft_sha256=review,
+                    summary=body["summary"], image=body["image"],
+                    png_base64=base64.b64encode(png).decode("ascii") if png is not None else None,
+                    read_only=True, visible_to_audit=False, background_wake=False)
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         raise ValueError("invalid_arguments")
@@ -525,7 +604,7 @@ class _Parser(argparse.ArgumentParser):
 def _parser():
     parser = _Parser(allow_abbrev=False)
     actions = parser.add_subparsers(dest="action", required=True)
-    for verb in ("status", "image", "register"):
+    for verb in ("status", "image", "register", "review", "release"):
         sub = actions.add_parser(verb, allow_abbrev=False)
         sub.add_argument("--state", required=True, type=Path)
         sub.add_argument("--project-id", required=True)
@@ -537,11 +616,17 @@ def _parser():
         sub.add_argument("--version", required=True)
         if verb == "image":
             sub.add_argument("--sha256", required=True)
-        else:
+        elif verb == "register":
             cap = sub.add_mutually_exclusive_group(required=True)
             cap.add_argument("--token-file")
             cap.add_argument("--parent-key-file")
+            sub.add_argument("--replace-draft-sha256", help="exact previously staged receipt for an intentional amendment")
             sub.add_argument("--safe-for-owner", action="store_true", required=True)
+        else:
+            sub.add_argument("--parent-key-file", required=True)
+            if verb == "release":
+                sub.add_argument("--review-sha256", required=True)
+                sub.add_argument("--safe-for-owner", action="store_true", required=True)
     return parser
 
 
@@ -555,7 +640,12 @@ def main(argv=None):
             raw = read_image(a.state, a.goal_id, a.project_id, seat=a.seat, operation=a.operation,
                              version=a.version, sha256=a.sha256)
         else:
-            data = read_status(a.state, a.goal_id, a.project_id) if a.action == "status" else register(a, sys.stdin.buffer)
+            if a.action == "status":
+                data = read_status(a.state, a.goal_id, a.project_id)
+            elif a.action == "register":
+                data = register(a, sys.stdin.buffer)
+            else:
+                data = _parent_review(a)
             raw = ext.canonical(data) + b"\n"
         sys.stdout.buffer.write(raw)
         return 0

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import selectors
 import subprocess
 import sys
@@ -31,7 +32,7 @@ OLDER_REPLY = "QA旧范围，不应进入当前对话。"
 
 class Harness:
     def __init__(self, *, training=False, plan=False, goal_seats=(1,5)):
-        t = self.t = external.ExternalIntegration(methodName="test_failed_round_autopulls_same_goal_and_only_parent_acceptance_stops_all")
+        t = self.t = external.ExternalIntegration(methodName="test_failed_round_needs_parent_before_new_work_and_only_parent_acceptance_stops_all")
         t.setUp()
         try:
             self.start_scope = t._prepared(seats=goal_seats)
@@ -41,6 +42,7 @@ class Harness:
             self.feed_dir = t.base / "approved-conversation"
             self.training_scope = None
             self.plan_id = None
+            self.plan_room_capability = secrets.token_hex(32)
             self.training_auto_options = []
             self.continuity_options = []
             if training:
@@ -70,8 +72,13 @@ class Harness:
             raise RuntimeError("integrate the sibling generic Plan candidate before Plan browser QA")
         if not owner:
             return self.t._json(self.t._call([*argv,action,*args],body=body))
-        with self.t._capability_fd(self.t.owner) as fd:
-            return self.t._json(self.t._call([*argv,"--host-fd",fd,action,*args],fds=(fd,),body=body))
+        with self.t._capability_fd(self.plan_room_capability) as fd:
+            cmd = [*argv,"--host-fd",fd,action,*args]
+            if action in ("draft", "revise"):
+                with self.t._capability_fd(self.t.owner) as parent_fd:
+                    return self.t._json(self.t._call([*cmd,"--parent-key-fd",parent_fd],
+                                                    fds=(fd,parent_fd),body=body))
+            return self.t._json(self.t._call(cmd,fds=(fd,),body=body))
 
     def prepare_plan(self, *, register=True):
         self.plan_worker=self.t._claim(5,number=1)
@@ -231,8 +238,12 @@ class DashboardTests(unittest.TestCase):
         fresh=h.snapshot()["seats"][0]
         self.assertEqual((fresh["state"],fresh["external"]["receipt"]["kind"]),("working","STARTED"))
         self.assertIsNone(fresh["model_params"])
-        self.assertEqual(h.t._submit(op,NOT_READY)["verdict"],"UNMET")
+        pending=h.t._submit(op,NOT_READY)
+        self.assertEqual((pending["verdict"],pending["next_operation"],pending["needs_parent_review"]),
+                         ("UNMET",None,True))
         self.assertEqual(h.snapshot()["seats"][0]["state"],"waiting")
+        self.assertEqual(h.t._worker(1,"claim")["status"],"needs_parent_review")
+        h.t._review(op,pending)
         op2=h.t._claim(1,number=2)
         h.t._started(op2)
         self.assertEqual(h.t._submit(op2,READY)["verdict"],"MET")

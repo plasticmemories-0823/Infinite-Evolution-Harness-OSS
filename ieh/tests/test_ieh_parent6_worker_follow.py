@@ -45,8 +45,6 @@ def handle(inv):
     start = inv.started()
     assert start['start_observed']
     value = sum((int(seat), 10 if ref['work_id'].endswith('first') else 20))
-    if seat=='1' and not events:
-        value -= 1
     settled = submit(ref['operation_id'], value)
     events.append([os.getpid(), ref['round'], ref['operation_id'], ref['work_sha256'], settled['verdict']])
 print(json.dumps({'waiting':os.getpid()}), flush=True)
@@ -81,7 +79,7 @@ class FollowIntegration(unittest.TestCase):
         return worker, plan, dict(after_operation=op, after_round=1, expected_epoch=1,
                                   approved_sha256=[digest], timeout_seconds=1, poll_seconds=.1)
 
-    def test_five_existing_processes_take_ten_items_and_a_real_unmet_retry_without_manual_relay(self):
+    def test_five_existing_processes_take_ten_distinct_parent_approved_items(self):
         f, fx = self.f, self.fx
         residents, lanes = {}, []
         for n in range(1, 6):
@@ -108,14 +106,14 @@ class FollowIntegration(unittest.TestCase):
             o = json.loads(raw)
             self.assertEqual(o["report"]["phase"], "approved_work_exhausted", o)
             self.assertEqual(o["report"]["completed_items"], 2)
-            self.assertEqual(o["report"]["handler_calls"], 3 if n == 1 else 2)
+            self.assertEqual(o["report"]["handler_calls"], 2)
             self.assertFalse(o["report"]["native_host_connected"] or o["report"]["active_work_confirmed"])
             self.assertEqual([v[0] for v in o["events"]], [proc.pid] * len(o["events"]))
-            self.assertEqual([v[1] for v in o["events"]], [2, 3, 4] if n == 1 else [2, 3])
-            self.assertEqual([v[3] for v in o["events"]], (digests[:1] if n == 1 else []) + digests)
-            self.assertEqual([v[4] for v in o["events"]], (["UNMET"] if n == 1 else []) + ["MET", "MET"])
+            self.assertEqual([v[1] for v in o["events"]], [2, 3])
+            self.assertEqual([v[3] for v in o["events"]], digests)
+            self.assertEqual([v[4] for v in o["events"]], ["MET", "MET"])
             operations.update(v[2] for v in o["events"])
-        self.assertEqual(len(operations), 11)
+        self.assertEqual(len(operations), 10)
         self.assertEqual(supervisor.wait(7), 0, fx.rows(log))
         reports = fx.rows(log)
         self.assertEqual(sum(len(r.get("observation", {}).get("offers", [])) for r in reports), 10)
@@ -164,7 +162,10 @@ class FollowIntegration(unittest.TestCase):
         bad = f.actor(1, "submit", "--operation", ref["operation_id"], "--result", "-",
                       input=json.dumps({"reply":"wrong first answer", "artifacts":{"verification.json":"{}"}}))
         self.assertEqual(bad["verdict"], "UNMET")
-        retry = bad["next_operation"]["operation_id"]
+        self.assertIsNone(bad["next_operation"])
+        self.assertTrue(bad["needs_parent_review"])
+        retry = f.owner("offer", "--seat", 1, "--after", ref["operation_id"],
+                        "--review-verdict-sha256", bad["verdict_evidence_sha256"])["operation"]["operation_id"]
         self.assertNotEqual(retry, ref["operation_id"])
         fresh = ExistingWorker(state=f.state, token_file=f.grants[1])
         called = []
@@ -239,7 +240,7 @@ class FollowIntegration(unittest.TestCase):
         self.assertEqual(fixture.lane(f.status(plan), 1)["round"], 3)
         self.assertEqual(fixture.lane(f.status(plan), 1)["state"], "queued")
 
-    def test_repeated_identical_unmet_stops_for_review_not_spin(self):
+    def test_first_unmet_waits_for_parent_no_automatic_retry(self):
         worker, plan, kw = self.setup_lane()
         f = self.f
         def bad(inv):
@@ -249,7 +250,7 @@ class FollowIntegration(unittest.TestCase):
                                       "artifacts":{"verification.json":json.dumps({"subject": "incorrect"})}}))
         out = worker.follow(bad, **kw)
         self.assertEqual((out["phase"], out["handler_calls"], out["completed_items"]),
-                         ("needs_parent_review", 2, 0))
+                         ("needs_parent_review", 1, 0))
         self.assertEqual(f.tick(plan)["offers"], [])
 
     def test_stopped_paused_and_revoked_workers_never_claim(self):

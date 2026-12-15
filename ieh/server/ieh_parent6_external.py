@@ -307,16 +307,25 @@ def _parent_goal(state):
 
 
 def _open(state, *, create=False):
-    # Import lazily so --help still describes the portable interface if the
-    # separately delivered state component has not been packaged yet.
-    from ieh_parent6_external_state import Parent6ExternalState
+    # All executable entry points reuse the governed file-backed ledger,
+    # including its evidence review and linked-work scope checks.
+    from ieh_parent6_reconcile import ReconciledParent6State
 
     p = state / DB
+    if create:
+        with private_dir(state) as d:
+            for name in ("ieh-modes.json", "ieh-modes.lock", "ieh-provider-loop.json",
+                         "ieh-owned-windows.sqlite3", "ieh-seats.sqlite3"):
+                try:
+                    os.stat(name, dir_fd=d, follow_symlinks=False)
+                except FileNotFoundError:
+                    continue
+                raise ExternalError("external_goal_requires_dedicated_state")
     if not create:
         with private_dir(state) as d:
             need(priv_regular(os.stat(p.name, dir_fd=d, follow_symlinks=False)),
                  "private_external_state_unavailable")
-    return Parent6ExternalState(p, evaluate=evaluate)
+    return ReconciledParent6State(p, evaluate=evaluate)
 
 
 def _spool_path(state, op_id, payload_sha256):
@@ -436,6 +445,13 @@ def _parent(args):
                  "binding_or_goal_epoch_changed")
             n = row.get("next_round")
             prev = row.get("operation")
+            if (type(prev) is dict and prev.get("verdict") in ("MET", "UNMET", "UNEVALUATED")
+                    and (prev.get("binding_id"), prev.get("worker_generation"))
+                        != (row.get("binding_id"), row.get("worker_generation"))):
+                # Rebinding can enroll a grant, not turn a prior worker's
+                # evaluated output into implied authority to issue work.
+                return response("worker_granted", goal_id=goal, project_id=project, seat=args.seat,
+                                operation=None, token_written=True, scope_requires_parent_review=True)
             previous_id = prev.get("operation_id") if type(prev) is dict else None
             need(positive(n) and (n == 1 or isop(previous_id)), "exact_previous_round_required")
             rid = "external-initial-" + sha(canonical([goal, project, args.seat, args.binding, epoch, n, previous_id]))
@@ -471,9 +487,12 @@ def _parent(args):
         need(current.get("needs_reconciliation") is False and (safely_stopped or reviewed_unmet),
              "previous_attempt_not_safe_to_replace")
         n = current["round"] + 1
-        rid = "external-parent-offer-" + sha(canonical([goal, project, args.seat, binding, epoch, n, args.after]))
+        review = args.review_verdict_sha256
+        need((digest(review) and review == current.get("verdict_evidence_sha256")) if reviewed_unmet
+             else review is None, "parent6_exact_unmet_review_required")
+        rid = "external-parent-offer-" + sha(canonical([goal, project, args.seat, binding, epoch, n, args.after, review]))
         out = st.offer_round(**base, seat=args.seat, binding_id=binding, expected_round=n, request_id=rid,
-                             expected_epoch=epoch, after_operation_id=args.after)
+                             expected_epoch=epoch, after_operation_id=args.after, review_verdict_sha256=review)
         return response("work_offered", goal_id=goal, seat=args.seat, operation=brief(out))
     if action == "accept":
         op = row.get("operation")
@@ -655,6 +674,8 @@ def _parser():
     offer = commands.add_parser("offer", allow_abbrev=False, help="explicit parent review after a safe closed operation")
     offer.add_argument("--seat", required=True, type=int, choices=CHILDREN)
     offer.add_argument("--after", required=True, help="exact safely closed predecessor operation")
+    offer.add_argument("--review-verdict-sha256",
+                       help="parent 6 only: explicitly review the exact UNMET evidence before retrying")
     revoke = commands.add_parser("revoke", allow_abbrev=False)
     revoke.add_argument("--seat", required=True, type=int, choices=CHILDREN)
     accept = commands.add_parser("accept", allow_abbrev=False)
@@ -677,28 +698,10 @@ def _parser():
 
 
 def main(argv=None):
-    old = os.umask(0o077)
-    try:
-        args = _parser().parse_args(argv)
-        is_parent = args.parent_key_fd is not None or args.parent_key_file is not None
-        is_worker = args.token_fd is not None or args.token_file is not None
-        need(is_parent != is_worker, "exactly_one_explicit_role_capability_required")
-        need((is_parent and args.action in PARENT_ACTIONS | {"status"} and args.claim_file is None)
-             or (is_worker and args.action in WORKER_ACTIONS | {"status"}), "action_not_permitted_for_role")
-        with private_dir(args.state):
-            pass
-        out = _parent(args) if is_parent else _worker(args)
-        rc = 0
-    except (ExternalError, GoalInputError, IEHError, OSError, ValueError, RuntimeError, ImportError) as e:
-        why = getattr(e, "code", str(e) if type(e) in (ExternalError, GoalInputError) else None)
-        if not ident(why):
-            why = "local_external_state_or_path_unavailable"
-        out = response("denied", reason=why)
-        rc = 4
-    finally:
-        os.umask(old)
-    sys.stdout.buffer.write(canonical(out) + b"\n")
-    return rc
+    # Legacy direct Python launch uses the same governed CLI, never a second
+    # router. Import only here so the shared protocol module has no cycle.
+    from ieh_parent6_external_entry import main as governed_main
+    return governed_main(argv)
 
 
 if __name__ == "__main__":

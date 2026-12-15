@@ -86,11 +86,11 @@ class Sandbox(unittest.TestCase):
                         XDG_DATA_HOME=str(self.home / "empty"), QA_PRIVATE_CANARY=self.secret)
         self.banned = {self.secret, str(self.root)}
 
-    def call(self, cmd, *args, data=None, ok=True, home=None, private_ok=False):
+    def call(self, cmd, *args, data=None, ok=True, home=None, private_ok=False, fds=()):
         if data is not None and not isinstance(data, bytes):
             data = json.dumps(data, ensure_ascii=False).encode("utf-8")
         p = subprocess.run([BIN / cmd, *map(str, args)], cwd=self.home, capture_output=True,
-                           input=data or b"", timeout=40, env=dict(self.env, HOME=str(home or self.home)))
+                           input=data or b"", timeout=40, env=dict(self.env, HOME=str(home or self.home)), pass_fds=fds)
         self.assertGreaterEqual(p.returncode, 0, cmd)
         self.assertLess(len(p.stdout), 524288, cmd)
         if cmd == "ieh-watch0" and not ok:
@@ -151,9 +151,12 @@ class Sandbox(unittest.TestCase):
                               {"reply": "PRIVATE-REPLY-" + self.secret,
                                "artifacts": {"example.txt": "PRIVATE-TEXT-" + self.secret}})
 
-    def open_goal(self, ok=True):
-        return self.call("ieh-connected-goal", "open", "--workspace", self.ws, "--agent", PARENT,
-                         "--connection-id", self.cid, "--goal-file", self.goal, "--rules", self.rules, ok=ok)
+    def open_goal(self, ok=True, workspace=None, parent=PARENT, cid=None):
+        ws = workspace or self.ws
+        with (ws / "probe/owner/key").open("rb") as f:
+            return self.call("ieh-connected-goal", "open", "--workspace", ws, "--agent", parent,
+                             "--connection-id", cid or self.cid, "--goal-file", self.goal, "--rules", self.rules,
+                             "--connector-parent-key-fd", f.fileno(), fds=(f.fileno(),), ok=ok)
 
     def external(self, n, action, *args, ok=True, stale=False):
         suffix = "" if stale else getattr(self, "suffix", "")
@@ -679,9 +682,14 @@ print(json.dumps(sorted(pictures)))
         meta = {"summary": text}
         if pic is not None:
             meta["png_base64"] = base64.b64encode(pic).decode("ascii")
-        return self.call("ieh-watch0", "register", *self.base(), *self.position(n, row["version"] or digest("unstarted")),
-                         *auth, *(["--safe-for-owner"] if safe else []), home=self.t / "home",
-                         data=meta, ok=ok)
+        where = [*self.base(), *self.position(n, row["version"] or digest("unstarted"))]
+        stage = self.call("ieh-watch0", "register", *where, *auth, *(["--safe-for-owner"] if safe else []),
+                          home=self.t / "home", data=meta, ok=ok)
+        if not ok or n == 6:
+            return stage
+        self.assertEqual(stage["status"], "staged_for_parent6_review")
+        return self.call("ieh-watch0", "release", *where, "--parent-key-file", self.t / "parent/key",
+                         "--review-sha256", stage["draft_sha256"], "--safe-for-owner", home=self.t / "home")
 
     def picture(self, n, row, expected=None, *, changed=None):
         cmd = [BIN / "ieh-watch0", "image", *self.base(), *self.position(n, row["version"]),
@@ -931,9 +939,7 @@ class Restart(Sandbox):
         self.external(1, "claim", "--expect-operation", self.ops[1], stale=True, ok=False)
         self.open_goal(ok=False)
         self.continuity(previous, new=True)
-        reopened = self.call("ieh-connected-goal", "open", "--workspace", self.next_ws,
-                             "--agent", self.new_agents[6], "--connection-id", self.next_id,
-                             "--goal-file", self.goal, "--rules", self.rules)
+        reopened = self.open_goal(workspace=self.next_ws, parent=self.new_agents[6], cid=self.next_id)
         self.assertEqual(reopened["status"], "goal_reconciled")
         self.assertEqual(reopened["transfer_generation"], 1)
         self.assertEqual({r["seat"]: r["operation_id"] for r in reopened["workers"]}, self.ops)

@@ -31,18 +31,18 @@
 
 > 本节的直接 `register` / `approve`、5 分钟窗口和同卡文字选项只适用于**非仓库只读配方**。仓库版须走第 5 节的原会话转接。`ieh plan math` 仍只做预览，不发卡、不交接。
 
-这是宿主侧操作，不让普通用户转发账户 ID、授权文件或代造事件。可信根从当前接收上下文取得 `ROOM`、`OWNER`，从外置 Goal 取得精确 `GOAL_SHA`、`WORK_OP` 和 `SEAT`。它设置已保存该目标的真实 `HOME`，为每份计划指定私有、绝对、互不包含的 Plan/Goal/输入目录，在目录外保有一个私有临时 64 位十六进制能力，使用继承的 0600 文件或私有管道 FD。下列变量只是占位，不需要在聊天里展示其真实值。
+这是宿主侧操作，不让普通用户转发账户 ID、授权文件或代造事件。可信根从当前接收上下文取得 `ROOM`、`OWNER`，从外置 Goal 取得精确 `GOAL_SHA`、`WORK_OP` 和 `SEAT`。它设置已保存该目标的真实 `HOME`，为每份计划指定私有、绝对、互不包含的 Plan/Goal/输入目录，在目录外保有一个私有临时 64 位十六进制能力，使用继承的 0600 文件或私有管道 FD。初稿和每次改稿另需原 6 的独立父能力（不同 FD，不能用会话能力代替）；封签绑定 Goal、项目、席位、工单、审批室与实际修订。不持有 6 能力的旧稿仅对账，不另发交接。下列变量只是占位，不需要在聊天里展示其真实值。
 
 ```sh
 P=./bin/ieh-plan-work
 "$P" --plan-state "$PLAN_STATE" --host-fd 3 draft \
   --external-state "$GOAL_STATE" --goal-id "$GOAL_SHA" --seat "$SEAT" \
   --work-operation "$WORK_OP" --room "$ROOM" --owner "$OWNER" \
-  --catalog-dir "$CATALOG" --input guide.md 3<"$HOST_CAP" <recipe.json
+  --catalog-dir "$CATALOG" --input guide.md --parent-key-fd 4 3<"$HOST_CAP" 4<"$PARENT6_CAP" <recipe.json
 
 "$P" --plan-state "$PLAN_STATE" --host-fd 3 show 3<"$HOST_CAP"
 "$P" --plan-state "$PLAN_STATE" --host-fd 3 revise --expect "$OLD_REV" \
-  3<"$HOST_CAP" <updated-recipe.json
+  --parent-key-fd 4 3<"$HOST_CAP" 4<"$PARENT6_CAP" <updated-recipe.json
 ```
 
 草案在生成和修改时为所选输入取摘要，并输出 `question`、`options`、`revision_sha256` 和包含操作、规范化需求、边界与文件摘要的 `intent_sha256`。宿主必须在同一原会话展示**原样**问题和两个按钮「实施这版（当前会话）」「暂不实施」。没收到真正成功投递回执，不进入审批。改稿使旧卡及旧修订无效，即使文件参数内容完全相同也不会继承旧授权。
@@ -107,7 +107,7 @@ P=./bin/ieh-plan-work
   --external-state "$GOAL_STATE" --goal-id "$GOAL_SHA" --seat "$SEAT" \
   --work-operation "$WORK_OP" --room "$ROOM" --owner "$OWNER" \
   --repository "$REPO" --expect-head "$BASE_COMMIT" \
-  --worktree-parent "$PRIVATE_OUTPUT" --input README.md 3<"$HOST_CAP" <repo-recipe.json
+  --worktree-parent "$PRIVATE_OUTPUT" --input README.md --parent-key-fd 4 3<"$HOST_CAP" 4<"$PARENT6_CAP" <repo-recipe.json
 ```
 
 ### 第一步：原工位先候命

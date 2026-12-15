@@ -386,8 +386,22 @@ def read_status(state_dir, goal_id, *, project_id, plan=None, plan_sha256=None, 
                    lanes=lanes, backend=backend, plan_state=plan_state, plan_reason=plan_reason)
 
 
+def _managed_offer(writer, goal_id, arguments, bindings):
+    # Check the *entire* enrolled roster under the same SQLite write lock
+    # as successor authorization. A concurrent rebind in another lane is
+    # not allowed to turn a managed recovery into a new authorization.
+    with writer._base._tx(write=True) as tx:
+        route, _ = writer._owner(tx, goal_id, arguments["project_id"], arguments["parent_authority"])
+        frame = writer._view(tx, route, admin=False)
+        current = {r["seat"]: (r["binding_id"], r["worker_generation"]) for r in frame["workers"]
+                   if r["grant_status"] == "ACTIVE" and r["seat"] in CHILDREN}
+        need(frame["goal_epoch"] == arguments["expected_epoch"] and current == bindings,
+             "original_watcher_binding_changed")
+        return writer._joined(tx).offer_successor(goal_id, **arguments)
+
+
 def tick(state_dir, goal_id, *, project_id, plan, plan_sha256, parent_key, expected_identity=None,
-         expected_bindings=None):
+         expected_bindings=None, managed=False):
     """Authorize at most one new local successor per lane via the real adapter."""
     need(digest(parent_key) and plan is not None and digest(plan_sha256), "explicit_parent_and_plan_required")
     p, _, identity, frame, backend, _, candidates, _, _ = _read(
@@ -408,11 +422,11 @@ def tick(state_dir, goal_id, *, project_id, plan, plan_sha256, parent_key, expec
                                conflicts=conflicts, status="recheck_required",
                                reason=_code(error, "continuity_ledger_unverified"))
             try:
-                applied = writer.offer_successor(
-                    goal_id, project_id=project_id, seat=seat, binding_id=binding, expected_epoch=frame["goal_epoch"],
-                    after_operation_id=op["operation_id"], verdict_evidence_sha256=op["verdict_evidence_sha256"],
-                    work=work, parent_authority=parent_key,
-                )
+                fields = dict(project_id=project_id, seat=seat, binding_id=binding, expected_epoch=frame["goal_epoch"],
+                              after_operation_id=op["operation_id"], verdict_evidence_sha256=op["verdict_evidence_sha256"],
+                              work=work, parent_authority=parent_key)
+                applied = (_managed_offer(writer, goal_id, fields, expected_bindings) if managed
+                           else writer.offer_successor(goal_id, **fields))
             except (StateError, IEHError, ValueError, sqlite3.Error, OSError) as error:
                 conflicts.append({"seat": seat, "reason": _code(error, "continuity_offer_unconfirmed")})
                 continue

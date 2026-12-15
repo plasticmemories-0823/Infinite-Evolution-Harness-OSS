@@ -142,7 +142,15 @@ class State:
         if st.st_uid != os.geteuid() or st.st_mode & 0o077:
             os.close(fd)
             raise ModeError("Mode state directory must be owned and private")
-        return fd
+        try:
+            os.stat("ieh-parent6-external.sqlite3", dir_fd=fd, follow_symlinks=False)
+        except FileNotFoundError:
+            return fd
+        except BaseException:
+            os.close(fd)
+            raise
+        os.close(fd)
+        raise ModeError("External Parent 6 state requires its governed router")
 
     @staticmethod
     def _read(root: int):
@@ -283,6 +291,22 @@ class State:
         except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError):
             raise ModeError("Private mode state unavailable or invalid") from None
 
+    @contextmanager
+    def _observed(self):
+        # The writer atomically replaces a complete bounded JSON record.
+        # Readers need neither a lock file nor any durable expiry update.
+        try:
+            root = self._open_root()
+            try:
+                data = self._read(root)
+                now = self._clock()
+                self._settle(data, now)
+            finally:
+                os.close(root)
+        except (OSError, KeyError, TypeError, ValueError, OverflowError, RecursionError):
+            raise ModeError("Private mode state unavailable or invalid") from None
+        yield data, now
+
     def _goal_view(self, item, now):
         if item is None:
             return None
@@ -296,8 +320,8 @@ class State:
         return {**{k: item[k] for k in ("status", "epoch", "attempts", "max_attempts", "seconds")},
                 "in_flight": len(item["pending"]), "remaining_seconds": remaining}
 
-    def status(self) -> dict:
-        with self._locked() as (data, now):
+    def status(self, *, read_only=False) -> dict:
+        with (self._observed() if read_only else self._locked()) as (data, now):
             return {"goal": self._goal_view(data["goal"], now),
                     "training": self._training_view(data["training"], now)}
 
@@ -440,8 +464,8 @@ class State:
         return {**{key: grant[key] for key in ("grant_id", "goal_generation", "starts", "max_starts", "seconds")},
                 "status": status, "remaining_seconds": remaining}
 
-    def host_status(self) -> dict:
-        with self._locked() as (data, now):
+    def host_status(self, *, read_only=False) -> dict:
+        with (self._observed() if read_only else self._locked()) as (data, now):
             return self._host_view(data, now)
 
     def host_arm(self, seconds, max_starts) -> dict:

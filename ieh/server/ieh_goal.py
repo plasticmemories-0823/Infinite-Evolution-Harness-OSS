@@ -324,8 +324,8 @@ def _spawn(state, generation, epoch, track, stage, attempt, home, host_id=None, 
             _stop_group(proc)
 
 
-def evidence(state):
-    view = state.status()["goal"]
+def evidence(state, *, read_only=False):
+    view = state.status(read_only=read_only)["goal"]
     found = {"rounds": [], "intents": [], "failures": [], "recoveries": [], "dispatches": []}
     if not view:
         return {"goal": None, **found}

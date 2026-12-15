@@ -73,10 +73,12 @@ class ThreeModeAcceptance(unittest.TestCase):
         return self.t._json(self.t._call(cmd, body=body), rc=rc)
 
     def relay(self, action, *args, body=None, rc=0):
-        with self.t._capability_fd(self.cap) as fd:
+        with self.t._capability_fd(self.cap) as fd, self.t._capability_fd(self.t.owner) as parent:
             cmd = [ROOT / "bin/ieh-plan-work", "--plan-state", self.plan,
                    "--host-fd", fd, action, *args]
-            proc = self.t._call(cmd, fds=(fd,), body=body)
+            if action in ("draft", "revise"):
+                cmd += ["--parent-key-fd", parent]
+            proc = self.t._call(cmd, fds=(fd, parent) if action in ("draft", "revise") else (fd,), body=body)
             self.assertNotIn(self.cap.encode(), proc.stdout + proc.stderr)
             return self.t._json(proc, rc=rc)
 
@@ -247,8 +249,10 @@ class ThreeModeAcceptance(unittest.TestCase):
         plan = self.plan_for(first)
         retry = t._submit(first, fixture.NOT_READY)
         self.assertEqual(retry["verdict"], "UNMET")
+        self.assertIsNone(retry["next_operation"])
+        new_offer = t._review(first,retry)["operation"]
         second = t._claim(5, number=2)
-        self.assertEqual(second["operation_id"], retry["next_operation"]["operation_id"])
+        self.assertEqual(second["operation_id"], new_offer["operation_id"])
         self.assertEqual(second["after_operation_id"], first["operation_id"])
         t._started(second)
         self.assertFalse(self.training("status")["enabled"])

@@ -241,6 +241,10 @@ class ExternalIntegration(ExternalSandbox):
             self.assertEqual(value["submission"], expected)
         return value
 
+    def _review(self, op, report, *, rc=0, key=None):
+        return self._parent("offer", "--seat", op["seat"], "--after", op["operation_id"],
+                            "--review-verdict-sha256", report["verdict_evidence_sha256"], rc=rc, key=key)
+
     def _accept(self, op, *, rc=0):
         return self._parent("accept", "--seat", op["seat"], "--operation", op["operation_id"], rc=rc)
 
@@ -287,7 +291,8 @@ class ExternalIntegration(ExternalSandbox):
         self._started(op)
         result = self._submit(op, NOT_READY)
         self.assertEqual(result["verdict"], "UNMET")
-        self.assertIsNotNone(result["next_operation"])
+        self.assertIsNone(result["next_operation"])
+        self.assertTrue(result["needs_parent_review"])
         for path in ("CODEX_HOME", "XDG_CONFIG_HOME"):
             self.assertFalse(Path(self.env[path]).exists(), "external CLI must need no local plugin/config installer")
         self.assertEqual(stat.S_IMODE((self.state / DB).lstat().st_mode), 0o600)
@@ -381,16 +386,19 @@ class ExternalIntegration(ExternalSandbox):
         self.assertEqual(self._submit(op, READY, ticket=names[winner])["verdict"], "MET")
         self._result(op, expected=READY)
 
-    def test_failed_round_autopulls_same_goal_and_only_parent_acceptance_stops_all(self):
+    def test_failed_round_needs_parent_before_new_work_and_only_parent_acceptance_stops_all(self):
         self._prepared(seats=(1, 2, 3, 4, 5))
         op1 = self._claim(1, number=1)
         self._started(op1)
         bad = self._submit(op1, NOT_READY)
         self.assertEqual(bad["verdict"], "UNMET")
-        self.assertIsNotNone(bad["next_operation"], "storage transaction should create the next authorized round")
+        self.assertIsNone(bad["next_operation"], "a worker only reports its own result")
+        self.assertTrue(bad["needs_parent_review"])
         self.assertEqual(self._accept(op1, rc=4)["status"], "denied")
+        self.assertIsNone(self._worker(1, "claim")["request"])
+        chosen = self._review(op1, bad)
         op2 = self._claim(1, number=2)
-        self.assertEqual(op2["operation_id"], bad["next_operation"]["operation_id"])
+        self.assertEqual(op2["operation_id"], chosen["operation"]["operation_id"])
         self.assertNotEqual(op1["operation_id"], op2["operation_id"])
         self.assertEqual((op2["after_operation_id"], op2["after_operation_round"]), (op1["operation_id"], 1))
         self._started(op2)
@@ -448,8 +456,9 @@ class ExternalIntegration(ExternalSandbox):
             body = {**NOT_READY, "artifacts": {"intro.md": INTRO + f"匿名实际变更 {number:02d}\n"}}
             reply = self._submit(op, body)
             self.assertEqual(reply["verdict"], "UNMET")
-            self.assertIsNotNone(reply["next_operation"])
-            self.assertEqual(reply["next_operation"]["round"], number + 1)
+            self.assertIsNone(reply["next_operation"])
+            self.assertTrue(reply["needs_parent_review"])
+            self.assertEqual(self._review(op, reply)["operation"]["round"], number + 1)
             ids.append(op["operation_id"])
             prior = op["operation_id"]
         self.assertEqual(len(set(ids)), 12)
@@ -463,7 +472,8 @@ class ExternalIntegration(ExternalSandbox):
         op1 = self._claim(1, number=1)
         self._started(op1)
         first = self._submit(op1, NOT_READY)
-        self.assertIsNotNone(first["next_operation"])
+        self.assertIsNone(first["next_operation"])
+        self._review(op1, first)
         op2 = self._claim(1, number=2)
         self._started(op2)
         second = self._submit(op2, {**NOT_READY, "reply": "只改回复措辞，工件没有改善"})
@@ -472,6 +482,38 @@ class ExternalIntegration(ExternalSandbox):
         self.assertIsNone(second["next_operation"])
         self.assertIsNone(self._worker(1, "claim")["request"])
         self.assertEqual(self._parent("status")["goal_status"], "ACTIVE")
+
+    def test_review_requires_owner_exact_original_artifact_and_no_peer_work(self):
+        self._prepared(seats=(1,2))
+        one=self._claim(1,number=1)
+        self._started(one)
+        bad=self._submit(one,NOT_READY)
+        self.assertEqual((bad["verdict"],bad["next_operation"],bad["needs_parent_review"]),("UNMET",None,True))
+        other=self._op_status(2)
+        self.assertNotEqual(one["operation_id"],other["operation_id"])
+        receipt=self._worker(2,"result","--operation",one["operation_id"],"--round",1,"--artifacts",rc=4)
+        self.assertEqual(receipt["reason"],"stale_or_wrong_external_operation")
+        self.assertEqual(self._worker(1,"offer","--seat",2,"--after",other["operation_id"],rc=4)["status"],"denied")
+        self.assertEqual(self._parent("offer","--seat",1,"--after",one["operation_id"],rc=4)["reason"],
+                         "parent6_exact_unmet_review_required")
+        with self._capability_fd(json.loads(self.seats[1].read_bytes())["worker_grant"]) as fd:
+            wrong=self._reply(self._call(self._base()+["--parent-key-fd",fd,"offer","--seat",1,"--after",
+                        one["operation_id"],"--review-verdict-sha256",bad["verdict_evidence_sha256"]],fds=(fd,)),rc=4)
+        self.assertEqual(wrong["reason"],"parent_authority_denied")
+        self.assertEqual(self._review(one,{**bad,"verdict_evidence_sha256":"a"*64},rc=4)["reason"],
+                         "parent6_exact_unmet_review_required")
+        exact=self.state/SPOOL/f"{one['operation_id']}.{bad['submission_sha256']}.json"
+        detached=self.base/"temporarily-unavailable-original-body.json"
+        os.replace(exact, detached)
+        before=self._private_snapshot(self.state)
+        self.assertEqual(self._review(one,bad,rc=4)["reason"],"committed_artifacts_not_published")
+        self.assertEqual(self._private_snapshot(self.state),before)
+        os.replace(detached,exact)
+        allowed=self._review(one,bad)
+        new=self._claim(1,number=2)
+        self.assertEqual(new["operation_id"],allowed["operation"]["operation_id"])
+        self.assertEqual(self._op_status(2),other)
+        self.assertEqual(self._review(one,bad,rc=4)["status"],"denied")
 
     def test_exact_committed_artifact_can_be_restored_without_executing_operation_again(self):
         self._prepared()

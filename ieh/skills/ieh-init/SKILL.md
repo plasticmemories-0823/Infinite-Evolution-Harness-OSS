@@ -40,4 +40,15 @@ For the separate native-init contract, root may initiate seat 6 only. An indepen
 
 Number 0 is Dot Chat, not a workstation. For “0，做得怎么样了？” Dot Chat reads only current, authorized structured progress receipts; do not run init, contact, wake, cancel or dispatch workstations 1–6. If there is insufficient evidence, say “无法确认”. Init declares the boundary; it does not connect a Chat0 route or create a seat 0.
 
+Each of seats 1–5 reports only to its independently enrolled seat 6, using its
+own grant. No child may message another child about assigned tasks, provide its
+artifact directly to a peer, or delegate or approve a successor. The original
+seat 6 verifies receipt and artifact scope, authorizes the next work, and owns
+the audit. Only a confirmed fault notice with the original Goal and checkpoint may be shared with 0; it
+is not a work order. If safe old-execution exit/fencing, live authorization
+or a supported exact original-session continuation route is missing, stop and
+reconcile. Never reboot the computer or use a new six-seat plan as a substitute.
+The optional one-use local recovery can restart only the original enrolled IEH
+watcher under the same online supervisor; it cannot replace a native session.
+
 No private, arbitrary Dot ↔ seat 6 messages. A relay or reply is allowed only when the owner explicitly requested it and can verify it in their own conversation. Do not treat a status receipt as a user-visible message or as new permission. Properly authorized seat 6 → 1–5 work is unaffected. The init contract is not a global platform lock. See `docs/ieh-init-parent6.zh-CN.md` for scopes and verification.

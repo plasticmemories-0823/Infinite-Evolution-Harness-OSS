@@ -82,9 +82,18 @@ class Watch0(unittest.TestCase):
         raw = self._call("register", *args, data=_post() if data is None else data, ok=ok)
         if ok:
             result = json.loads(raw)
+            if row["seat"] != 6:
+                self.assertEqual(result["status"], "staged_for_parent6_review")
+                result = self._release(row, result["draft_sha256"])
             self.assertEqual(result["status"], "registered")
             self.assertNotEqual(result["version"], row["version"])
             return result
+
+    def _release(self, row, review_sha256, *, ok=True, key=None):
+        return json.loads(self._call("release", *self._select(row), "--parent-key-file", key or self.owner,
+                                     "--safe-for-owner", "--review-sha256", review_sha256, ok=ok)) if ok else self._call(
+            "release", *self._select(row), "--parent-key-file", key or self.owner,
+            "--safe-for-owner", "--review-sha256", review_sha256, ok=False)
 
     def _image(self, row, *, sha=None, **kwargs):
         return self._call("image", *self._select(row), "--sha256", sha or row["image"]["sha256"], **kwargs)
@@ -204,7 +213,9 @@ class Watch0(unittest.TestCase):
         self._register(self._row())
         self._register(self._row(6))
         old = (self._row(), self._row(6))
-        self.f._submit(op, fixture.NOT_READY)
+        measured = self.f._submit(op, fixture.NOT_READY)
+        self.f._parent("offer", "--seat", 1, "--after", op["operation_id"],
+                       "--review-verdict-sha256", measured["verdict_evidence_sha256"])
         for item in old:
             self._image(item, ok=False)
             self.assertIsNone(self._row(item["seat"])["summary"])
@@ -334,7 +345,85 @@ else:
         methods = [lambda text=text: self.f._call(args, body=_post(text)) for text in ("第一幅", "第二幅")]
         results = self.f._simultaneous(*methods)
         self.assertEqual(sorted(p.returncode for p in results), [0, 4])
+        winner = json.loads(next(p.stdout for p in results if p.returncode == 0))
+        self.assertIsNone(self._row()["summary"])
+        self._release(row, winner["draft_sha256"])
         self.assertIn(self._row()["summary"], {"第一幅", "第二幅"})
+
+    def test_legacy_python_alias_and_independent_cli_state_separation(self):
+        f = self.f
+        before = f._private_snapshot(f.state)
+        legacy = [sys.executable, "-I", "-B", fixture.PACKAGE / "server/ieh_parent6_external.py"]
+        audit = f._json(f._call([*legacy, "--state", f.state, "--parent-key-file", self.owner,
+                                "reconcile", "--goal-id", fixture.GOAL_ID, "--project-id", f.project,
+                                "--expected-epoch", 1]))
+        self.assertEqual(audit["status"], "reconciliation_observed")
+        self.assertFalse(audit["redispatch_authorized"])
+        generic = f._call([fixture.PACKAGE / "bin/ieh", "--state", f.state, "goal-start", "math", "--pending"])
+        self.assertNotEqual(generic.returncode, 0)
+        board = f._call([fixture.PACKAGE / "bin/ieh-seat-feed", "--state-dir", f.state, "init"])
+        self.assertNotEqual(board.returncode, 0)
+        self.assertEqual(f._private_snapshot(f.state), before)
+        separate = f.base / "fixture-only"
+        separate.mkdir(mode=0o700)
+        local = f._call([fixture.PACKAGE / "bin/ieh", "--state", separate, "goal-start", "math", "--pending"])
+        self.assertEqual(local.returncode, 0, local.stderr)
+        self.assertTrue((separate / "ieh-modes.json").is_file())
+
+    def test_mcp_readonly_on_empty_fixture_and_does_not_expose_dispatch(self):
+        empty = self.f.base / "empty-private-fixture"
+        empty.mkdir(mode=0o700)
+        before = self.f._private_snapshot(empty)
+        names = ("ieh_goal_status", "ieh_goal_evidence", "ieh_host_status", "ieh_parent6_offer")
+        replies = []
+        for name in names:
+            packet = {"jsonrpc":"2.0", "id":1, "method":"tools/call", "params":{"name":name,"arguments":{}}}
+            p = self.f._call([fixture.PACKAGE / "bin/ieh","--state",empty,"mcp-stdio"], body=packet)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            replies.append(json.loads(p.stdout))
+        self.assertTrue(all("result" in r for r in replies[:3]))
+        self.assertEqual(replies[-1]["error"]["message"], "invalid_tool_arguments")
+        self.assertEqual(self.f._private_snapshot(empty), before)
+
+    def test_dot0_fault_audit_exact_epoch_no_writer_no_native_route(self):
+        self._start()
+        f = self.f
+        dot = [fixture.PACKAGE / "bin/ieh-dot0", "fault-audit", *self.scope, "--expected-epoch"]
+        before = f._private_snapshot(f.state)
+        result = f._json(f._call([*dot, 1]))
+        self.assertEqual(result["status"], "fault_audit_observed")
+        self.assertEqual([row["seat"] for row in result["checkpoints"]], [1])
+        for key in ("native_same_seat_resume_supported", "parent6_fault_confirmed", "old_execution_exit_confirmed",
+                    "resume_performed", "automatic_dispatch", "host_restart_performed"):
+            self.assertIs(result[key], False)
+        self.assertIs(result["read_only"], True)
+        stale = f._json(f._call([*dot, 2]), rc=4)
+        self.assertEqual(stale["status"], "unverified")
+        self.assertNotIn("checkpoints", stale)
+        self.assertEqual(f._private_snapshot(f.state), before)
+
+    def test_child_draft_private_exact_parent_review_and_no_repeat(self):
+        self._start()
+        row = self._row()
+        chosen = _post("阶段记录，等待复核。")
+        stage = json.loads(self._call("register", *self._select(row), "--token-file", self.f.seats[1],
+                                      "--safe-for-owner", data=chosen))
+        self.assertEqual((stage["status"], stage["version"], stage["visible_to_audit"]),
+                         ("staged_for_parent6_review", row["version"], False))
+        self.assertIsNone(self._row()["summary"])
+        self._image(row, sha=hashlib.sha256(_png()).hexdigest(), ok=False)
+        self._call("review", *self._select(row), "--parent-key-file", self.f.seats[2], ok=False)
+        self._release(row, stage["draft_sha256"], key=self.f.seats[1], ok=False)
+        self._release(row, "c"*64, ok=False)
+        review = json.loads(self._call("review", *self._select(row), "--parent-key-file", self.owner))
+        self.assertEqual((review["draft_sha256"], review["summary"], review["png_base64"]),
+                         (stage["draft_sha256"], chosen["summary"], chosen["png_base64"]))
+        self._release(row, review["draft_sha256"])
+        final = self._row()
+        self.assertEqual(final["parent6_review_sha256"], review["draft_sha256"])
+        self.assertEqual(self._image(final), _png())
+        self._release(row, review["draft_sha256"], ok=False)
+        self._release(final, review["draft_sha256"], ok=False)
 
 
 if __name__ == "__main__":

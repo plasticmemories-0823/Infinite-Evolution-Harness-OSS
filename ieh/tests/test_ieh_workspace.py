@@ -20,7 +20,7 @@ WORKSPACE = PACKAGE / "bin/ieh-workspace"
 
 class WorkspaceTests(unittest.TestCase):
     def sandbox(self, saved=True):
-        t=goal_tests.ExternalIntegration(methodName="test_failed_round_autopulls_same_goal_and_only_parent_acceptance_stops_all")
+        t=goal_tests.ExternalIntegration(methodName="test_failed_round_needs_parent_before_new_work_and_only_parent_acceptance_stops_all")
         t.setUp()
         self.addCleanup(t.doCleanups)
         if saved:

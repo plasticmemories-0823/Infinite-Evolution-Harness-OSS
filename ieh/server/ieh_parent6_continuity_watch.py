@@ -35,16 +35,27 @@ def _state_identity(report):
                       report["conflicts"]])
 
 
-def _watch(a, parent_key, identity, interrupted, sig):
+def binding_snapshot(frame):
+    return {r["seat"]: (r["binding_id"], r["worker_generation"]) for r in frame["workers"]
+            if r["grant_status"] == "ACTIVE" and r["seat"] in core.CHILDREN}
+
+
+def _watch(a, parent_key, identity, interrupted, sig, *, pinned_epoch=None, pinned_bindings=None,
+           before_tick=None, on_ready=None):
     _, _, _, start, *_ = core._read(a.state, a.goal_id, project_id=a.project_id,
                                     parent_key=parent_key, expected_identity=identity)
     if start["status"] != "ACTIVE":
         _emit("watch_stopped", reason="goal_not_active", goal_phase=start["status"])
         return 0
     epoch = start["goal_epoch"]
-    bindings = {r["seat"]: (r["binding_id"], r["worker_generation"]) for r in start["workers"]
-                if r["grant_status"] == "ACTIVE" and r["seat"] in core.CHILDREN}
+    bindings = binding_snapshot(start)
+    core.need((pinned_epoch is None or pinned_epoch == epoch)
+              and (pinned_bindings is None or pinned_bindings == bindings), "original_watcher_binding_changed")
     core._read_plan(a.plan, a.plan_sha256, goal_id=a.goal_id, project_id=a.project_id, goal_epoch=epoch)
+    if before_tick is not None:
+        before_tick()
+    if on_ready is not None:
+        on_ready()
     signature = None
     while not interrupted[0]:
         core._database_identity(a.state, a.goal_id, a.project_id, identity)
@@ -56,8 +67,11 @@ def _watch(a, parent_key, identity, interrupted, sig):
         if interrupted[0]:
             break
         try:
+            if before_tick is not None:
+                before_tick()
             report = core.tick(a.state, a.goal_id, project_id=a.project_id, plan=a.plan, plan_sha256=a.plan_sha256,
-                               parent_key=parent_key, expected_identity=identity, expected_bindings=bindings)
+                               parent_key=parent_key, expected_identity=identity, expected_bindings=bindings,
+                               managed=pinned_bindings is not None)
         except core._OFFLINE:
             # Pause may race the observational read. No fallback can offer
             # under a different epoch; a confirmed pause is a normal stop.

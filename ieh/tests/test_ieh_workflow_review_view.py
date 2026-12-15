@@ -39,7 +39,7 @@ class ReviewLab:
     from mode=ro SQLite; no reader evaluates or opens user media.
     """
     def __init__(self, *, good=True):
-        t=self.t=external.ExternalIntegration(methodName="test_failed_round_autopulls_same_goal_and_only_parent_acceptance_stops_all")
+        t=self.t=external.ExternalIntegration(methodName="test_failed_round_needs_parent_before_new_work_and_only_parent_acceptance_stops_all")
         t.setUp()
         self.mu=threading.RLock()
         self.container=[frame([42,17,9]),frame([192,20,16] if good else [42,17,9])]
@@ -320,7 +320,11 @@ class ReviewViewTests(unittest.TestCase):
         lab.t._parent("revoke","--seat",1)
         self.assert_view(lab,"unverified")
         replacement=lab.t.base/"worker-1"/"new-grant.json"
-        lab.t._assign(1,file=replacement,worker="anonymous-review-next-worker",binding="anonymous-review-next-binding")
+        enrolled=lab.t._assign(1,file=replacement,worker="anonymous-review-next-worker",
+                              binding="anonymous-review-next-binding")
+        self.assertEqual((enrolled["status"],enrolled["operation"],enrolled["scope_requires_parent_review"]),
+                         ("worker_granted",None,True))
+        self.assertEqual(lab.t._worker(1,"claim")["status"],"no_new_operation")
         self.assert_view(lab,"unverified")
 
     def test_changes_during_read_and_temporary_source_loss_never_cache_decision(self):

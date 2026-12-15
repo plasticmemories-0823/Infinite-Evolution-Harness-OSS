@@ -242,6 +242,11 @@ class Parent6State:
             if db is not None:
                 db.close()  # rolls back an uncommitted transaction on any error
 
+    def _require_standalone_writer(self, tx, goal_id):
+        if tx.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='ieh_external_goals'").fetchone():
+            _need(tx.execute("SELECT 1 FROM ieh_external_goals WHERE goal_id=?", (goal_id,)).fetchone() is None,
+                  "governed_external_workflow_required")
+
     def _now(self):
         now = self._clock_ms()
         _positive(now, "invalid_state_time")
@@ -355,6 +360,7 @@ class Parent6State:
         raw = _clean_text(goal_text, max_bytes=65_536, code="invalid_goal_text")
         authority = _authority_hash(goal_id, parent_authority)
         with self._tx(write=True) as tx:
+            self._require_standalone_writer(tx, goal_id)
             existing = tx.execute("SELECT * FROM goals WHERE goal_id=?", (goal_id,)).fetchone()
             if existing is not None:
                 _need(hmac.compare_digest(authority, existing["parent_authority_hash"]),
@@ -383,6 +389,7 @@ class Parent6State:
         if previous_binding_id is not None:
             _id(previous_binding_id, _ID, "invalid_binding_id")
         with self._tx(write=True) as tx:
+            self._require_standalone_writer(tx, goal_id)
             goal = self._owner(tx, goal_id, parent_authority)
             worker = self._worker(tx, goal_id, seat)
             current = worker["binding_id"]
@@ -425,6 +432,7 @@ class Parent6State:
             _id(after_operation_id, _OP_ID, "invalid_after_operation_id")
         req_hash = _wire_hash([goal_id, seat, binding_id, expected_round, expected_epoch, after_operation_id])
         with self._tx(write=True) as tx:
+            self._require_standalone_writer(tx, goal_id)
             goal = self._owner(tx, goal_id, parent_authority)
             req = tx.execute("SELECT * FROM requests WHERE goal_id=? AND request_id=?",
                              (goal_id, request_id)).fetchone()
@@ -490,6 +498,7 @@ class Parent6State:
         self._scope(goal_id, seat, binding_id, round, operation_id)
         _id(request_id, _ID, "invalid_request_id")
         with self._tx(write=True) as tx:
+            self._require_standalone_writer(tx, goal_id)
             goal = self._owner(tx, goal_id, parent_authority)
             self._epoch(goal, expected_epoch)
             row = self._exact_current(tx, goal, seat, binding_id, round, operation_id)
@@ -521,6 +530,7 @@ class Parent6State:
         self._verify(frame, proof)
         frame_hash = _wire_hash(frame)
         with self._tx(write=True) as tx:
+            self._require_standalone_writer(tx, goal_id)
             goal = self._goal(tx, goal_id)
             row = self._exact_current(tx, goal, seat, binding_id, round, operation_id)
             already = tx.execute("SELECT * FROM receipts WHERE goal_id=? AND receipt_id=?",
@@ -584,6 +594,7 @@ class Parent6State:
         self._verify(frame, proof)
         frame_hash = _wire_hash(frame)
         with self._tx(write=True) as tx:
+            self._require_standalone_writer(tx, goal_id)
             goal = self._goal(tx, goal_id)
             _need(goal["status"] in {"ACTIVE", "PAUSED"}, "goal_closed")
             worker = self._worker(tx, goal_id, seat)
@@ -636,6 +647,7 @@ class Parent6State:
             "CANCELLED": {"ACTIVE", "PAUSED"}, "ACCEPTED": {"ACTIVE", "PAUSED"},
         }
         with self._tx(write=True) as tx:
+            self._require_standalone_writer(tx, goal_id)
             goal = self._owner(tx, goal_id, parent_authority)
             if goal["status"] == target:
                 if expected_epoch is not None:

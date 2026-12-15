@@ -121,9 +121,9 @@ W="$PREFIX/${SUFFIX:?verified workspace suffix required}"
 
 **安装及接通到此为止，不自动开任务。** 已有任务先按[原目标对账](ieh-goal-recover.zh-CN.md)。只有用户另行明确授权新任务及其验收标准、接入已经验收，并且宿主确认原 6 号及原五席仍匹配时，才由**实际 6 号**按[接通后开启新目标](ieh-connected-goal.zh-CN.md)操作：
 
-`"$PREFIX/current/ieh/bin/ieh-connected-goal" open --workspace "$W" --agent "$P" --connection-id "$CID" --goal-file "$GOAL_FILE" --rules "$RULES"`
+`"$PREFIX/current/ieh/bin/ieh-connected-goal" open --workspace "$W" --agent "$P" --connection-id "$CID" --goal-file "$GOAL_FILE" --rules "$RULES" --connector-parent-key-fd 3 3<"$P6_CONNECTION_KEY"`
 
-沿用同一 `W`，`CID` 是当前 64 位 `connection_id`。实际目标原文 `GOAL_FILE` 与外置验收规则 `RULES` 均放在 `PREFIX` 之外的私有 `0700` 目录内，文件各为 `0600`。它只在连接目录旁的独立工作目录登记新 Goal 和五张已授权的工单，不复用接入测试、不启动或验收工作。核对 `goal_id`、`project_id` 与逐席 `operation_id`；随后按[原外置交接流程](ieh-parent6-external.zh-CN.md)分席处理，结果不明时查原单，不另开。
+仅原 6 在其私有环境通过 FD 提供当前连接能力；它不是工作同意或工作密钥。沿用同一 `W`，`CID` 是当前 64 位 `connection_id`。实际目标原文 `GOAL_FILE` 与外置验收规则 `RULES` 均放在 `PREFIX` 之外的私有 `0700` 目录内，文件各为 `0600`。它只在连接目录旁的独立工作目录登记新 Goal 和五张已授权的工单，不复用接入测试、不启动或验收工作。核对 `goal_id`、`project_id` 与逐席 `operation_id`；随后按[原外置交接流程](ieh-parent6-external.zh-CN.md)分席处理，结果不明时查原单，不另开。
 
 为方便日后安全交接，按[标准任务目录](ieh-dot-continuity.zh-CN.md#restart)保存工单和结果。不要在各席的 `workers/<席号>/` 下另放结果文件或自定义领取记录。
 

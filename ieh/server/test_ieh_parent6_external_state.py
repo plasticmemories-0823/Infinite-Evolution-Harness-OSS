@@ -161,15 +161,17 @@ class ExternalStateTest(unittest.TestCase):
         self.refuse("parent_authority_denied", self.ledger.snapshot, GOAL, project_id=PROJECT,
                     parent_authority=one["worker_grant"])
 
-    def test_existing_base_operation_cannot_be_adopted_as_an_external_offer(self):
+    def test_external_scope_refuses_the_separate_base_writer(self):
         scope, _ = self.grant()
         base = Parent6State(self.path, clock_ms=lambda: self.now)
-        base.authorize_round(GOAL, seat=1, binding_id=scope["binding_id"], expected_round=1,
-                             request_id="base-native-operation", parent_authority=OWNER)
+        before = base.snapshot(GOAL)
+        self.refuse("governed_external_workflow_required", base.authorize_round, GOAL, seat=1,
+                    binding_id=scope["binding_id"], expected_round=1, request_id="base-native-operation",
+                    parent_authority=OWNER)
+        self.refuse("governed_external_workflow_required", base.accept, GOAL, parent_authority=OWNER)
+        self.assertEqual(base.snapshot(GOAL), before)
         self.assertIsNone(self.ledger.poll(**scope)["operation"])
-        self.refuse("operation_not_offered_to_this_worker", self.offer, request_id="attempt-to-adopt")
-        projected = self.ledger.read_view(GOAL, project_id=PROJECT)
-        self.assertIsNone(projected["workers"][0]["operation"])
+        self.assertEqual(self.offer()["disposition"], "created")
 
     def test_ticket_exact_order_and_provenance(self):
         scope, _ = self.grant()
@@ -206,7 +208,7 @@ class ExternalStateTest(unittest.TestCase):
             self.assertNotIn(secret.encode(), self.path.read_bytes())
         self.refuse("state_read_only", self.open(read_only=True).pause, GOAL, **self.owner)
 
-    def test_atomic_unmet_autonext_and_stable_retry(self):
+    def test_atomic_unmet_waits_for_independent_review_and_replays_receipt_only(self):
         scope, _ = self.grant()
         op = self.offer()
         claim = self.pull(op, scope)
@@ -218,32 +220,26 @@ class ExternalStateTest(unittest.TestCase):
         self.assertEqual((out["verdict"], out["operation"]["terminal_source"]), ("UNMET", SOURCE))
         wire = json.dumps(artifact, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
         self.assertEqual(out["submission_sha256"], digest(wire))
-        nxt = out["next_operation"]
-        self.assertEqual((nxt["round"], nxt["status"], nxt["after_operation_id"]), (2, "AUTHORIZED", op["operation_id"]))
-        self.assertIsNone(nxt["started_receipt_id"])
+        self.assertTrue(out["needs_parent_review"])
+        self.assertIsNone(out["next_operation"])
         persisted = self.open().poll(**scope)["operation"]
-        self.assertEqual(persisted["operation_id"], nxt["operation_id"])
+        self.assertEqual(persisted["operation_id"], op["operation_id"])
         self.assertEqual(self.submit(op, scope, ticket, artifact)["disposition"], "replayed")
         self.refuse("external_result_conflict", self.submit, op, scope, ticket, data("different bytes"))
-        self.assertEqual(self.ledger.result(**scope, round=1, operation_id=op["operation_id"])["next_operation"]["round"], 2)
+        self.assertIsNone(self.ledger.result(**scope, round=1, operation_id=op["operation_id"])["next_operation"])
         other, _ = self.grant(2)
         self.refuse("stale_or_wrong_external_operation", self.ledger.result,
                     **other, round=1, operation_id=op["operation_id"])
-        self.refuse("stale_or_wrong_external_operation", self.start, op, scope, ticket)
         self.assertNotIn(b"this fails the pinned rule", self.path.read_bytes())
 
-    def test_identical_independent_failure_stops_retry_pending_parent(self):
+    def test_bare_ledger_cannot_review_without_original_published_bytes(self):
         scope, _ = self.grant()
-        first = self.complete(self.offer(), scope, "same bad output", success=False)
-        second = self.complete(first["next_operation"], scope, "same bad output", success=True)
-        self.assertNotEqual(first["submission_sha256"], second["submission_sha256"])
-        self.assertEqual(first["verdict_evidence_sha256"], second["verdict_evidence_sha256"])
-        self.assertTrue(second["needs_parent_review"])
-        self.assertIsNone(second["next_operation"])
-        self.assertEqual(self.ledger.poll(**scope)["status"], "ACTIVE")
-        explicit = self.offer(n=3, expected_epoch=1, after_operation_id=second["operation"]["operation_id"])
-        third = self.complete(explicit, scope, "different evidence", success=True)
-        self.assertEqual(third["next_operation"]["round"], 4)
+        op = self.offer()
+        measured = self.complete(op, scope, "ordinary incomplete output")
+        self.refuse("parent6_original_artifact_verifier_unavailable", self.offer, n=2,
+                    expected_epoch=1, after_operation_id=op["operation_id"],
+                    review_verdict_sha256=measured["verdict_evidence_sha256"])
+        self.assertEqual(self.ledger.poll(**scope)["operation"]["operation_id"], op["operation_id"])
 
     def test_missing_evaluator_or_parent_pin_has_no_automatic_authority(self):
         scope, _ = self.grant(automatic=False)
@@ -251,7 +247,9 @@ class ExternalStateTest(unittest.TestCase):
         tested = self.complete(op, scope, "different output", success=True)
         self.assertEqual(tested["verdict"], "UNMET")
         self.assertIsNone(tested["next_operation"])
-        n2 = self.offer(n=2)
+        self.refuse("parent6_exact_unmet_review_required", self.offer, n=2)
+        scope, _ = self.grant(seat=2)
+        n2 = self.offer(seat=2)
         claim = self.pull(n2, scope)
         self.start(n2, scope, claim["claim_ticket"])
         other = self.open(evaluate=None)
@@ -259,7 +257,7 @@ class ExternalStateTest(unittest.TestCase):
                                          submission=data("PASS\n", True))
         self.assertEqual(out["verdict"], "UNEVALUATED")
         self.refuse("external_acceptance_not_verified", self.ledger.accept, GOAL, **self.owner,
-                    expected_epoch=1, seat=1, after_operation_id=n2["operation_id"])
+                    expected_epoch=1, seat=2, after_operation_id=n2["operation_id"])
 
     def test_evaluation_refusal_rolls_back_terminal_and_successor(self):
         scope, _ = self.grant()
@@ -392,8 +390,12 @@ class ExternalStateTest(unittest.TestCase):
         for n in range(1, 1002):
             self.assertEqual(current["round"], n)
             self.now += 2 * 86_400_000  # the queue has no project-total time cap
-            done = self.complete(current, scope, f"distinct reviewed attempt {n}")
-            current = done["next_operation"]
+            claim = self.pull(current, scope)
+            ticket = claim["claim_ticket"]
+            self.start(current, scope, ticket)
+            self.start(current, scope, ticket, kind="RETRYABLE_FAILED", sequence=2,
+                       receipt_id=f"retryable-failure-{n}", evidence_sha256=digest(f"distinct review {n}"))
+            current = self.offer(n=n+1, expected_epoch=1, after_operation_id=current["operation_id"])
         self.assertEqual(current["round"], 1002)
         self.assertEqual(self.ledger.poll(**scope)["status"], "ACTIVE")
 

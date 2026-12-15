@@ -99,8 +99,10 @@ class Transfer(unittest.TestCase):
         self.assertEqual(h.cli("verify", at=other)["status"], "external_verified")
 
         def reopen(goal, *, ok=True):
-            return h.call(fixture.OPEN, "open", "--workspace", other, "--agent", new["parent"],
-                          "--connection-id", cid, "--goal-file", goal, "--rules", w.rules, ok=ok)
+            with (other/"probe/owner/key").open("rb") as cap:
+                return h.call(fixture.OPEN, "open", "--workspace", other, "--agent", new["parent"],
+                              "--connection-id", cid, "--goal-file", goal, "--rules", w.rules,
+                              "--connector-parent-key-fd", str(cap.fileno()), fds=(cap.fileno(),), ok=ok)
 
         nxt = team.private_file(h.base / "next.txt", "Check a different fixture.\n")
         reopen(w.goal, ok=False)

@@ -32,7 +32,8 @@ class PlanHistoryTests(unittest.TestCase):
     def roll(self,h,old):
         got=h.t._submit(old,NOT_READY)
         self.assertEqual(got["verdict"],"UNMET")
-        nxt=got["next_operation"]
+        self.assertIsNone(got["next_operation"])
+        nxt=h.t._review(old,got)["operation"]
         self.assertEqual(nxt["round"],2)
         self.assertNotEqual(nxt["operation_id"],old["operation_id"])
         return nxt

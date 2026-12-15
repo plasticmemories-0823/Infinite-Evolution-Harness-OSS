@@ -86,9 +86,13 @@ def _parent(args):
     need(current.get("needs_reconciliation") is False and (safely_stopped or reviewed_unmet),
          "previous_attempt_not_safe_to_replace")
     n = current["round"]+1
-    rid = "external-parent-offer-" + legacy.sha(legacy.canonical([goal_id,project,args.seat,binding,epoch,n,args.after]))
+    review = args.review_verdict_sha256
+    need((legacy.digest(review) and review == current.get("verdict_evidence_sha256")) if reviewed_unmet
+         else review is None, "parent6_exact_unmet_review_required")
+    rid = "external-parent-offer-" + legacy.sha(
+        legacy.canonical([goal_id,project,args.seat,binding,epoch,n,args.after,review]))
     out = st.offer_round(**base,seat=args.seat,binding_id=binding,expected_round=n,request_id=rid,
-                         expected_epoch=epoch,after_operation_id=args.after)
+                         expected_epoch=epoch,after_operation_id=args.after,review_verdict_sha256=review)
     return response("work_offered",goal_id=goal_id,seat=args.seat,operation=_brief(out))
 
 
