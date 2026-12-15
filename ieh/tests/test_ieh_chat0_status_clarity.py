@@ -114,7 +114,13 @@ class RealExternalStatusClarity(unittest.TestCase):
                                                "artifacts": {"proof.txt": MOCK_ARTIFACT if met else "no proof yet"}}))
         self.assertEqual((data["operation"]["operation_id"], data["verdict"]),
                          (op, "MET" if met else "UNMET"))
-        return data["next_operation"]
+        self.assertIsNone(data["next_operation"])
+        if met:
+            return None
+        self.assertTrue(data["needs_parent_review"])
+        n = json.loads(grant.read_bytes())["seat"]
+        return self.owner("offer","--seat",n,"--after",op,"--review-verdict-sha256",
+                          data["verdict_evidence_sha256"])["operation"]
 
     def raw(self, *, path=None, project=None, goal=None, env=None):
         p = self.run_cli([sys.executable, "-I", "-B", SERVER / "ieh_parent6_external_status.py",

@@ -5,6 +5,7 @@ authorization, second dispatch, STARTED, settlement or renewal of that Goal.
 This adapter uses the v1 external ledger transaction helpers to bind a receipt
 atomically to the live grant, the original claim ticket and its last sequence.
 """
+import hmac
 from pathlib import Path
 
 import ieh_parent6_external as external
@@ -50,11 +51,16 @@ def _pin(project, status, epoch, seat, binding, generation, grant_status, op, id
     return scope
 
 
-def public_pin(path, seat, goal, operation):
+def public_pin(path, seat, goal, operation, *, parent_authority=None):
     saved(goal)
     project = volume(path, goal)
     db = Parent6ExternalState(path / external.DB, read_only=True)
-    view = db.read_view(goal, project_id=project)
+    if parent_authority is None:
+        view = db.read_view(goal, project_id=project)
+    else:
+        with db._base._tx() as tx:
+            route, _ = db._owner(tx, goal, project, parent_authority)
+            view = db._view(tx, route, admin=False)
     row = external._row(view, seat)
     scope = _pin(project, view["status"], view["goal_epoch"], seat, row["binding_id"], row["worker_generation"],
                  row["grant_status"], row["operation"], db._base._identity)
@@ -67,6 +73,38 @@ def public_pin(path, seat, goal, operation):
 def live(path, scope):
     external.need(public_pin(path, scope["seat"], scope["goal_id"], scope["work_operation_id"]) == scope,
                   "plan_work_original_goal_scope_changed")
+
+
+def parent6_review(path, scope, review, *, authority=None, seal=None):
+    """Issue or validate one exact Plan definition under the enrolled Parent 6.
+
+    The Plan's different room capability cannot issue this signature. This
+    application boundary assumes the existing private volume/trusted process.
+    """
+    external.need(valid_scope(scope) and (authority is None) != (seal is None),
+                  "plan_work_parent6_review_required")
+    goal_id, seat = scope["goal_id"], scope["seat"]
+    saved(goal_id)
+    project = volume(path, goal_id)
+    external.need(project == scope["project_id"], "plan_work_original_goal_volume_changed")
+    db = Parent6ExternalState(path / external.DB, read_only=True)
+    with db._base._tx() as tx:
+        if authority is not None:
+            route, goal = db._owner(tx, goal_id, project, authority)
+        else:
+            route, goal = db._route(tx, goal_id, project), db._base._goal(tx, goal_id)
+        worker = db._base._worker(tx, goal_id, seat)
+        grant = db._grant(tx, goal_id, seat)
+        current = db._op_view(tx, route, db._base._latest(tx,worker))
+        external.need(grant is not None and _pin(project, goal["status"], goal["goal_epoch"], seat,
+                      worker["binding_id"], grant["generation"], grant["grant_status"], current,
+                      db._base._identity) == scope, "plan_work_original_goal_scope_changed")
+        proof = hmac.digest(goal["parent_authority_hash"],
+                           canonical(["ieh.plan-parent6-review/v1", scope, review]), "sha256").hex()
+        if seal is not None:
+            external.need(issha(seal) and hmac.compare_digest(seal, proof), "plan_work_parent6_review_unverified")
+    saved(goal_id)
+    return proof
 
 
 def worker_token(path, scope, token_file, claim_file):
@@ -124,9 +162,10 @@ def append(path, scope, token, ticket, frame, deadline):
                       "plan_work_receipt_already_exists_reconcile_only")
         saved(scope["goal_id"])
         external.need(external.now_ms() < deadline, "plan_work_handoff_expired")
-        result = db._record(tx, route, goal, grant, row, receipt_id=key(frame),
-                            sequence=op["last_sequence"] + 1, kind="PROGRESS",
-                            evidence_sha256=sha(canonical(frame)), observed_at_ms=now, proof=None)
+        with db._gate(tx, row["operation_id"], "receipt"):
+            result = db._record(tx, route, goal, grant, row, receipt_id=key(frame),
+                                sequence=op["last_sequence"] + 1, kind="PROGRESS",
+                                evidence_sha256=sha(canonical(frame)), observed_at_ms=now, proof=None)
         external.need(result["disposition"] == "applied", "plan_work_no_exact_new_receipt")
     return key(frame)
 

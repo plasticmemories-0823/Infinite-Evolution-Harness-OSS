@@ -93,7 +93,7 @@ class ContinuityWorkbenchTests(unittest.TestCase):
         return h
 
     def test_saved_goal_without_bound_runtime_is_never_running(self):
-        t=goal_tests.ExternalIntegration(methodName="test_failed_round_autopulls_same_goal_and_only_parent_acceptance_stops_all")
+        t=goal_tests.ExternalIntegration(methodName="test_failed_round_needs_parent_before_new_work_and_only_parent_acceptance_stops_all")
         t.setUp()
         self.addCleanup(t.doCleanups)
         self.assertEqual(t._goal_file()["status"],"saved_pending_backend")

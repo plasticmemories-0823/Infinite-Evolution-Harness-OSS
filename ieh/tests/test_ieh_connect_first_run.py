@@ -92,8 +92,8 @@ class FirstRun(unittest.TestCase):
         self.args = dict(env=self.env, cwd=self.cwd, stdout=subprocess.PIPE,
                          stderr=subprocess.PIPE, stdin=subprocess.DEVNULL)
 
-    def call(self, *args, ok=True):
-        p = subprocess.run(args, timeout=35, **self.args)
+    def call(self, *args, ok=True, fds=()):
+        p = subprocess.run(args, timeout=35, pass_fds=fds, **self.args)
         self.assertNotIn(self.canary.encode(), p.stdout + p.stderr, "private input leaked")
         self.assertNotIn(b"Traceback (", p.stdout + p.stderr)
         self.assertLess(len(p.stdout), 256 * 1024)

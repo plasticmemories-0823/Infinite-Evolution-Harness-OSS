@@ -58,7 +58,7 @@ class RetainedRoomFixture(unittest.TestCase):
 
     def run_cli(self, name, *args, packet=None, host=False, expected=0):
         cmd = [str(BIN / name), *map(str, args)]
-        fd = None
+        fd, parent = None, None
         try:
             if host:
                 fd, writer = os.pipe()
@@ -67,12 +67,16 @@ class RetainedRoomFixture(unittest.TestCase):
                 finally:
                     os.close(writer)
                 cmd[3:3] = ["--host-fd", str(fd)]
+                if name == "ieh-plan-work" and args[2] in ("draft","revise"):
+                    parent = os.open(self.parent, os.O_RDONLY)
+                    cmd += ["--parent-key-fd", str(parent)]
             out = subprocess.run(cmd, input="" if packet is None else json.dumps(packet, ensure_ascii=False),
                                  capture_output=True, cwd=self.root, env=self.env, text=True,
-                                 timeout=25, pass_fds=() if fd is None else (fd,))
+                                 timeout=25, pass_fds=tuple(i for i in (fd,parent) if i is not None))
         finally:
-            if fd is not None:
-                os.close(fd)
+            for i in (fd,parent):
+                if i is not None:
+                    os.close(i)
         self.assertNotIn(self.host, out.stdout + out.stderr)
         if expected is not None:
             self.assertEqual(out.returncode, expected, out.stdout + out.stderr)

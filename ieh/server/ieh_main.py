@@ -43,6 +43,8 @@ def _parser():
                                       "the default.")
     from ieh_goal_loop import parser as loop_parser
     loop_parser(sub)
+    from ieh_update import parser as update_parser
+    update_parser(sub)
     from ieh_provider_client import parser as provider_parser
     provider_parser(sub)
     sub.add_parser("status")
@@ -224,6 +226,11 @@ def main(argv=None):
     a = _parser().parse_args(argv)
     old = os.umask(0o077)
     try:
+        if a.action == "update":
+            from ieh_update import report
+            result, code = report(a)
+            sys.stdout.buffer.write(canonical(result) + b"\n")
+            return code
         if a.action == "system-prompt":
             # Raw bytes only. Never send an error JSON object to a prompt consumer.
             from ieh_system_prompt import system_prompt_bytes

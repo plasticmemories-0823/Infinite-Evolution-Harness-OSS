@@ -19,8 +19,11 @@
 W="$PREFIX/connection"
 BIN="$PREFIX/current/ieh/bin"
 "$BIN/ieh-connected-goal" open --workspace "$W" --agent "$P" \
-  --connection-id "$CID" --goal-file "$GOAL_FILE" --rules "$RULES"
+  --connection-id "$CID" --goal-file "$GOAL_FILE" --rules "$RULES" \
+  --connector-parent-key-fd 3 3<"$P6_CONNECTION_KEY"
 ```
+
+仅原 6 在隔离授权环境经只读 FD 提供自己的当前连接能力。它仅认证本地调用者，不能代替本人新任务授权，不会被复用为新的工作密钥。缺失或错误时先拒绝，不建工作目录。
 
 `goal_registered` 只说明新任务已登记。读取返回的 `goal_id`、`project_id`、`goal_epoch`、`rules_sha256` 和五个 `workers` 条目。每席须有不同的 `operation_id`，刚登记时应为 `AUTHORIZED` / `UNCLAIMED`，而不是正在工作。登记程序不启动模型、执行任务或自动验收。
 

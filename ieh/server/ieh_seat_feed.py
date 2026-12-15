@@ -135,6 +135,10 @@ class SeatFeed:
         # Refuse broad existing directories; creating feed files inside an unrelated project is accidental disclosure.
         self.dir = Path(directory).absolute()
         self.path = self.dir / DB_NAME
+        # This older, explicitly separate owner view cannot become a second
+        # ingress into an external Parent 6 Goal or its review sidecars.
+        _check(not os.path.lexists(self.dir / "ieh-parent6-external.sqlite3"),
+               "external Parent 6 state requires its governed router")
         self.clock = clock
         if create:
             _check(type(lease) is int and 1 <= lease <= 3600, 'lease must be 1..3600 seconds')

@@ -1,8 +1,9 @@
 """First authorized work after connection. Only bind tickets, never execute work.
 
 The calling host must first check the actual parent, its five current children,
-the owner's new goal and the exact task-specific acceptance rules. This local
-adapter cannot authenticate a native Dot instance or mint that authorization.
+the owner's new goal and the exact task-specific acceptance rules. A separate
+FD authenticates the current enrolled Parent 6 capability locally. No input
+to this adapter proves native Dot identity or supplies the user's consent.
 """
 from __future__ import annotations
 
@@ -19,12 +20,14 @@ if __name__ == "__main__":
 import ieh_parent6_external as ext
 from ieh_connect import Once, Parser, Usage, identity, locked, read_config
 from ieh_connect_ledger import dispatch
-from ieh_connect_probe import _run
+from ieh_connect_probe import _Probe, _run
+from ieh_parent6_external_state import Parent6ExternalState, StateError
 from ieh_goal_user_entry import MAX_TEXT, text_intent
 from ieh_support import IEHError, canonical, issha, loads, sha
 
 BASE = dict(schema="ieh.connected-goal/v1", native_host_connected=False, automatic_dispatch=False,
-            host_identity_verified=False, work_started_by_command=False, redispatch_authorized=False)
+            host_identity_verified=False, work_started_by_command=False, redispatch_authorized=False,
+            connection_parent_capability_verified=False)
 
 
 class Halt(Exception):
@@ -42,6 +45,8 @@ def cli(argv):
         "open", allow_abbrev=False, help="Parent 6 only: use an accepted external roster with new owner-approved work")
     for opt in ("workspace", "agent", "connection-id", "goal-file", "rules"):
         sub.add_argument("--" + opt, action=Once, required=True)
+    sub.add_argument("--connector-parent-key-fd", action=Once, type=int, required=True,
+                     help="current original Parent 6 connection capability, private inherited FD")
     return p.parse_args(argv)
 
 
@@ -82,6 +87,23 @@ def verified_team(opts, path, fd):
     check(len(set(roster)) == 5 and [x["seat"] for x in view["workers"]] == list(ext.CHILDREN))
     return dict(connection_id=conf["connection_id"], workspace_sha256=conf["workspace_sha256"],
                 parent=parent, roster=roster)
+
+
+def authenticate_connection_parent(opts, ws, scope):
+    # A successful handshake is evidence of the recorded roster, not proof
+    # the caller is that roster's Parent 6. Authenticate the latter against
+    # the existing probe ledger, never a newly minted task key or a seat name.
+    try:
+        key = ext.parent_secret(argparse.Namespace(parent_key_fd=opts.connector_parent_key_fd,
+                                                   parent_key_file=None))
+        probe = _Probe(ws, scope["connection_id"], scope["parent"]).open()
+        source = Parent6ExternalState(probe.state / ext.DB, read_only=True)
+        with source._base._tx() as tx:
+            route, goal = source._owner(tx, probe.base["goal_id"], probe.base["project_id"], key)
+            check((goal["status"], goal["goal_epoch"], route["rules_sha256"]) ==
+                  ("ACCEPTED", 2, probe.base["rules_sha256"]), "connection_parent_capability_denied")
+    except (OSError, ValueError, StateError, IEHError):
+        raise Halt("connection_parent_capability_denied") from None
 
 
 def route(work, scope, gid, rules_hash):
@@ -132,7 +154,8 @@ def reopen_transferred(task, scope, intent):
     return dict(BASE, dot_policy=policy(), status="goal_reconciled", connection_id=scope["connection_id"], parent=scope["parent"],
                 goal_id=view["goal_id"], goal_status=view["goal_status"], goal_epoch=view["goal_epoch"],
                 project_id=view["project_id"], rules_sha256=view["rules_sha256"], workers=workers,
-                prior_operations_preserved=True, transfer_generation=view["generation"])
+                prior_operations_preserved=True, transfer_generation=view["generation"]) | {
+                    "connection_parent_capability_verified": True}
 
 
 def reconcile(task, st):
@@ -217,6 +240,7 @@ def open_goal(opts):
         scope = verified_team(opts, ws, fd)
         from ieh_restart import assert_current
         assert_current(ws, scope)
+        authenticate_connection_parent(opts, ws, scope)
         text = ext.read_file(files[0], MAX_TEXT)
         rules_raw = ext.read_file(files[1], ext.MAX_RULES)
         try:
@@ -260,7 +284,7 @@ def open_goal(opts):
                     connection_id=scope["connection_id"], parent=scope["parent"], goal_id=gid,
                     goal_status=again["goal_status"], goal_epoch=again["goal_epoch"],
                     project_id=status["project_id"], rules_sha256=rh, workers=rows,
-                    prior_operations_preserved=True)
+                    prior_operations_preserved=True) | {"connection_parent_capability_verified": True}
 
 
 def main(argv=None):

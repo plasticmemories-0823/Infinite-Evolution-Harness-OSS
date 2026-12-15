@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import secrets
 import subprocess
 import sys
 import unittest
@@ -31,22 +32,33 @@ class Work(unittest.TestCase):
                        "checks": [{"id": "ok", "artifact": "note.txt", "kind": "text-equals", "value": "pass"}]}
         self.rules = team.private_file(h.base / "rules.json", json.dumps(self.policy))
         self.t = self.prefix / "work" / self.gid
+        self.key = self.h.ws / "probe/owner/key"
+        self.other_key = team.private_file(h.base / "other-connection-capability", secrets.token_hex(32))
 
-    def begin(self, *, ok=True, agent=team.PARENT, cid=None, text=None, rules=None):
-        d = self.h.call(OPEN, "open", "--workspace", self.h.ws, "--agent", agent, "--connection-id",
-                        cid or self.scope, "--goal-file", text or self.goal, "--rules", rules or self.rules, ok=ok)
+    def begin(self, *, ok=True, agent=team.PARENT, cid=None, text=None, rules=None, cap=True):
+        args = (OPEN, "open", "--workspace", self.h.ws, "--agent", agent, "--connection-id",
+                cid or self.scope, "--goal-file", text or self.goal, "--rules", rules or self.rules)
+        if cap is None:
+            d = self.h.call(*args, ok=ok)
+        else:
+            key = self.key if cap is True and self.key.exists() else self.other_key
+            with key.open("rb") as f:
+                fd = f.fileno()
+                d = self.h.call(*args, "--connector-parent-key-fd", str(fd), fds=(fd,), ok=ok)
         for k in ("native_host_connected", "automatic_dispatch", "redispatch_authorized",
                   "work_started_by_command", "host_identity_verified"):
             self.assertIs(d[k], False)
         self.assertNotIn("worker_grant", json.dumps(d))
         self.assertNotIn("Review the two sample notes", json.dumps(d))
         if ok:
+            self.assertIs(d["connection_parent_capability_verified"], True)
             self.assertEqual(d["connection_id"], self.scope)
             self.assertEqual(d["goal_id"], self.gid)
             self.assertEqual([r["agent"] for r in d["workers"]], list(team.IDS.values()))
             self.assertEqual(len({r["operation_id"] for r in d["workers"]}), 5)
         else:
             self.assertEqual(d["status"], "blocked")
+            self.assertIs(d["connection_parent_capability_verified"], False)
         return d
 
     def onboard(self):
@@ -87,6 +99,17 @@ class Work(unittest.TestCase):
         self.begin(text=src, ok=False)
         self.assertEqual(team.fingerprint(self.prefix), before)
         self.assertFalse(self.t.parent.exists())
+
+    def test_accepted_roster_and_exact_agent_label_are_not_the_parent6_capability(self):
+        self.onboard()
+        before = team.fingerprint(self.prefix)
+        self.assertEqual(self.begin(ok=False, cap=None)["reason"], "invalid_arguments")
+        self.assertEqual(self.begin(ok=False, cap=False)["reason"], "connection_parent_capability_denied")
+        self.assertEqual(team.fingerprint(self.prefix), before)
+        opened = self.begin()
+        self.assertEqual(opened["status"], "goal_registered")
+        self.assertTrue(all(x["dispatch_state"] == "UNCLAIMED" for x in opened["workers"]))
+        self.assertNotEqual(self.key.read_bytes(), (self.t / "parent/key").read_bytes())
 
     def test_real_ledger_one_active_task_until_verified_acceptance(self):
         self.onboard()

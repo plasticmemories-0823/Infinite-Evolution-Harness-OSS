@@ -155,14 +155,25 @@ class SuccessorTest(unittest.TestCase):
         self.assertEqual(latest["status"],"SUCCEEDED")
         self.assertEqual(self.worker("status")["goal_status"],"PAUSED")
 
-    def test_rejected_legacy_claim_preserves_reservation_and_prevents_new_cli_replay(self):
-        # Keep the incompatible writer probe on its own Goal: it persists a
-        # prepared ticket before the SQLite compatibility trigger rejects it.
-        # A healthy successor test must not overwrite that uncertain attempt.
+    def test_governed_entry_keeps_prepared_reservation_after_failed_database_claim(self):
         first, result = self.initial()
         work = self.item("second", "Verify separate output.", rules("second.txt", "second-pass"))
         second = self.offer(first, result["verdict_evidence_sha256"], work)["operation"]["operation_id"]
-        self.worker("claim", old=True, code=4)
+        # A routine write failure after the program stages its private ticket
+        # leaves the exact same uncertain claim, regardless of CLI spelling.
+        anonymous_failure = r"""
+import sys
+from unittest.mock import patch
+sys.path.insert(0, sys.argv[1])
+import ieh_parent6_external as route
+from ieh_parent6_reconcile import ReconciledParent6State
+with patch.object(ReconciledParent6State, "claim", side_effect=route.ExternalError("fixture_write_unavailable")):
+    raise SystemExit(route.main(sys.argv[2:]))
+"""
+        failed = self.call([sys.executable,"-I","-B","-c",anonymous_failure,IEH/"server"],
+                           "--state",self.state,"--token-file",self.grant,
+                           "claim","--expect-operation",second,code=4)
+        self.assertEqual(failed["reason"],"fixture_write_unavailable")
         path = Path(str(self.grant) + ".claim")
         original = path.read_bytes()
         self.assertEqual(json.loads(original)["phase"], "prepared")
@@ -170,6 +181,21 @@ class SuccessorTest(unittest.TestCase):
         self.assertEqual(denied["reason"], "claim_delivery_not_confirmed_do_not_replay")
         self.assertEqual(path.read_bytes(), original)
         self.assertEqual(self.worker("status")["operation"]["dispatch_state"], "UNCLAIMED")
+
+    def test_legacy_executable_uses_same_exact_cli_and_cannot_claim_twice(self):
+        first, result = self.initial()
+        work = self.item("second", "Verify same governed entry point.", rules("second.txt", "second-pass"))
+        second = self.offer(first, result["verdict_evidence_sha256"], work)["operation"]["operation_id"]
+        with closing(sqlite3.connect(self.db.as_uri()+"?mode=ro",uri=True)) as db:
+            before = db.execute("SELECT COUNT(*) FROM operations").fetchone()
+        claim = self.worker("claim", "--expect-operation", second, old=True)
+        self.assertEqual((claim["status"],claim["request"]["operation_id"],claim["request"]["work"]["work_id"]),
+                         ("claimed",second,"second"))
+        reserved = Path(str(self.grant) + ".claim").read_bytes()
+        self.assertNotEqual(self.worker("claim", "--expect-operation", second)["status"],"claimed")
+        self.assertEqual(Path(str(self.grant) + ".claim").read_bytes(),reserved)
+        with closing(sqlite3.connect(self.db.as_uri()+"?mode=ro",uri=True)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM operations").fetchone(),before)
 
     def test_new_work_unmet_retry_retains_own_acceptance(self):
         first,result=self.initial()
@@ -181,8 +207,11 @@ class SuccessorTest(unittest.TestCase):
         self.worker("started","--operation",current)
         miss=self.submit(current,"extra.txt","not-there")
         self.assertEqual(miss["verdict"],"UNMET")
-        self.assertIsNotNone(miss["next_operation"])
-        request=self.worker("claim","--expect-operation",miss["next_operation"]["operation_id"])["request"]
+        self.assertIsNone(miss["next_operation"])
+        self.assertTrue(miss["needs_parent_review"])
+        retry=self.parent("offer","--seat",2,"--after",current,"--review-verdict-sha256",
+                          miss["verdict_evidence_sha256"])["operation"]
+        request=self.worker("claim","--expect-operation",retry["operation_id"])["request"]
         self.assertEqual((request["round"],request["work"]["work_id"],request["artifacts"]),
                          (3,"retry-spec",["extra.txt"]))
         self.worker("started","--operation",request["operation_id"])

@@ -58,8 +58,8 @@ class ExternalPlanWorkTest(unittest.TestCase):
         p.chmod(0o600)
         return p
 
-    def cmd(self, command, *args, packet=None, cap=None, rc=0):
-        fd = None
+    def cmd(self, command, *args, packet=None, cap=None, rc=0, parent_for_plan=None):
+        fd, parent = None, None
         try:
             if cap is not None:
                 fd, writer = os.pipe()
@@ -68,12 +68,17 @@ class ExternalPlanWorkTest(unittest.TestCase):
                 finally:
                     os.close(writer)
                 args = (*args[:2],"--host-fd",str(fd),*args[2:])
+            if parent_for_plan is not None:
+                parent = os.open(parent_for_plan, os.O_RDONLY)
+                args = (*args, "--parent-key-fd", str(parent))
             proc = subprocess.run([str(PACKAGE/"bin"/command),*map(str,args)], env=self.env, cwd=self.root,
                                   input=None if packet is None else json.dumps(packet, ensure_ascii=False),
-                                  text=True,capture_output=True, timeout=20, pass_fds=(() if fd is None else (fd,)))
+                                  text=True,capture_output=True, timeout=20,
+                                  pass_fds=tuple(i for i in (fd,parent) if i is not None))
         finally:
-            if fd is not None:
-                os.close(fd)
+            for i in (fd,parent):
+                if i is not None:
+                    os.close(i)
         if rc is not None:
             self.assertEqual(proc.returncode,rc,proc.stdout+proc.stderr)
         self.assertNotIn(self.cap,proc.stdout+proc.stderr)
@@ -90,15 +95,28 @@ class ExternalPlanWorkTest(unittest.TestCase):
                             "--binding","anonymous-lane"+str(seat),"--token-out",grant)
         return grant,Path(str(grant)+".claim"),data["operation"]["operation_id"]
 
-    def plan_proc(self, a, *args, packet=None, root=False, rc=0, cap=None):
+    def plan_proc(self, a, *args, packet=None, root=False, rc=0, cap=None, parent=True):
+        want = (self.parent if parent is True else parent) if a in ("draft", "revise") else None
         return self.cmd("ieh-plan-work","--plan-state",self.plan,a,*args,packet=packet,
-                        cap=(self.cap if cap is None else cap) if root else None,rc=rc)
+                        cap=(self.cap if cap is None else cap) if root else None,rc=rc,parent_for_plan=want or None)
 
-    def draft(self, body=None, rc=0, seat=4, operation=None, cap=None):
+    def draft(self, body=None, rc=0, seat=4, operation=None, cap=None, parent=True):
         return self.plan_proc("draft","--external-state",self.goal_dir,"--goal-id",self.goal,"--room",ROOM,
                               "--owner",OWNER,"--seat",seat,"--work-operation",operation or self.op,
                               "--catalog-dir",self.catalog,"--input","candidate.md","--input","checklist.txt",
-                              packet=self.base_recipe if body is None else body,root=True,rc=rc,cap=cap)
+                              packet=self.base_recipe if body is None else body,root=True,rc=rc,cap=cap,parent=parent)
+
+    def test_room_capability_is_not_original_parent6_revision_authority(self):
+        self.assertEqual(self.draft(parent=None,rc=4)["reason"], "plan_work_separate_parent6_authority_required")
+        wrong = self.private(self.creds/"unrelated-parent",secrets.token_hex(32))
+        self.assertEqual(self.draft(parent=wrong,rc=4)["reason"], "parent_authority_denied")
+        self.assertFalse(self.plan.exists())
+        first=self.draft()
+        revision=first["revision_sha256"]
+        self.assertEqual(self.plan_proc("revise","--expect",revision,packet=self.base_recipe,root=True,parent=None,rc=4)["reason"],
+                         "plan_work_separate_parent6_authority_required")
+        status=self.plan_proc("status","--expect",revision)
+        self.assertEqual(status["parent6_review"], "bound")
 
     def offer(self,result,card):
         return {"receipt":{"channel":"chatgpt","room_id":ROOM,"message_id":card,"status":"accepted",

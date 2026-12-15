@@ -109,9 +109,10 @@ class ExternalCli(unittest.TestCase):
         self.assertEqual(self.start(1, one)["status"], "started")
         self.assertEqual(self.start(1, one)["status"], "already_started")
         a = self.send(1, one, {"guide.md": "外置目标"})
-        self.assertEqual((a["verdict"], a["next_operation"]["round"]), ("UNMET", 2))
-        # There is no second parent command between this true worker turn and
-        # the next first claim. The controller uses the same narrow grant.
+        self.assertEqual((a["verdict"], a["next_operation"]), ("UNMET", None))
+        self.assertEqual(self.worker(1, "claim")["status"], "needs_parent_review")
+        self.owner("offer","--seat",1,"--after",one["operation_id"],
+                   "--review-verdict-sha256",a["verdict_evidence_sha256"])
         two = self.claim(1)
         self.assertEqual((two["round"], two["after_operation_id"]), (2, one["operation_id"]))
         self.assertNotEqual(two["operation_id"], one["operation_id"])
@@ -149,14 +150,18 @@ class ExternalCli(unittest.TestCase):
         one = self.claim(1)
         self.start(1, one)
         bad = {"guide.md": "外置目标"}
-        self.assertEqual(self.send(1, one, bad)["verdict"], "UNMET")
+        first=self.send(1, one, bad)
+        self.assertEqual((first["verdict"],first["next_operation"]),("UNMET",None))
+        self.owner("offer","--seat",1,"--after",one["operation_id"],"--review-verdict-sha256",
+                   first["verdict_evidence_sha256"])
         two = self.claim(1)
         self.start(1, two)
         out = self.send(1, two, bad)
         self.assertEqual((out["verdict"], out["next_operation"]), ("UNMET", None))
         self.assertEqual(self.worker(1,"claim")["status"],"needs_parent_review")
         self.assertEqual(self.owner("offer", "--seat", 1, "--after", one["operation_id"], rc=4)["status"], "denied")
-        promoted = self.owner("offer", "--seat", 1, "--after", two["operation_id"])
+        promoted = self.owner("offer", "--seat", 1, "--after", two["operation_id"],
+                              "--review-verdict-sha256",out["verdict_evidence_sha256"])
         self.assertEqual((promoted["status"], promoted["operation"]["round"]), ("work_offered", 3))
         three = self.claim(1)
         self.assertEqual((three["after_operation_id"], three["round"]), (two["operation_id"], 3))

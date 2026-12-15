@@ -112,9 +112,26 @@ class ReconciledParent6State(Parent6SuccessorState):
               and grant["binding_id"] == binding and grant["grant_status"] == "ACTIVE"
               and external.positive(grant["issued_at_ms"]) and external.positive(op["authorized_at_ms"])
               and grant["issued_at_ms"] <= op["authorized_at_ms"], "external_receipt_chain_unverified")
+        result = self._result(tx, predecessor)
+        self._check_published_result(tx, route, op, result)
+        return op
+
+    def _verify_review_artifact(self, tx, route, goal, previous, result):
+        self._check_scope(route, goal)
+        linked = self._linked(tx, previous["operation_id"])
+        if linked is not None:
+            self._verified_work(linked, route)
+            self._work_verdict(tx, previous["operation_id"], linked, result)
+        self._check_published_result(tx, route, previous, result)
+        self._check_scope(route, goal)
+
+    def _check_published_result(self, tx, route, op, result):
+        predecessor = op["operation_id"]
         last = _chain(tx, op, self._base._now())
         body_sha = last["evidence_sha256"]
-        _need(last["receipt_id"] == "external-result-" + external.sha((predecessor + "/" + body_sha).encode("ascii")),
+        _need((last["receipt_id"], body_sha) == (result["terminal_receipt_id"], result["submission_sha256"])
+              and last["receipt_id"] ==
+                  "external-result-" + external.sha((predecessor + "/" + body_sha).encode("ascii")),
               "external_receipt_chain_unverified")
         try:
             raw = external.read_file(external._spool_path(self._directory, predecessor, body_sha), external.MAX_RESULT)
@@ -126,7 +143,8 @@ class ReconciledParent6State(Parent6SuccessorState):
             if linked is not None:
                 rules = self._verified_work(linked, route)["acceptance"]
             _need(external.canonical(submission) == raw and
-                  external.evaluate(rules, submission) == {"verdict": "MET", "evidence_sha256": evidence},
+                  external.evaluate(rules, submission) == {
+                      "verdict": result["verdict"], "evidence_sha256": result["verdict_evidence_sha256"]},
                   "external_committed_artifacts_unverified")
         except FileNotFoundError:
             raise StateError("committed_artifacts_not_published") from None
@@ -134,7 +152,7 @@ class ReconciledParent6State(Parent6SuccessorState):
             raise
         except (OSError, ValueError, TypeError, external.IEHError):
             raise StateError("external_committed_artifacts_unverified") from None
-        return op
+
 
     def _check_scope(self, route, goal):
         goal_id = goal["goal_id"]
@@ -204,7 +222,8 @@ class ReconciledParent6State(Parent6SuccessorState):
                   and op["goal_epoch"] == epoch and goal["status"] == "ACTIVE"):
                 info["state"] = "unclaimed"
             elif op["status"] == "SUCCEEDED" and op["verdict"] == "UNMET":
-                info["state"] = "unmet"
+                info.update(state="unmet", needs_parent_review=op["needs_parent_review"],
+                            review_verdict_sha256=op["verdict_evidence_sha256"])
             else:
                 info["state"] = "not_verified"
             pending.append(seat)

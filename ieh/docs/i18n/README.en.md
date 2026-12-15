@@ -2,6 +2,10 @@
 
 [简体中文](../../README.md) · **English** · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 
+## Update an existing installation
+
+Tell the Dot that can access the original installation: “Update this IEH installation to the latest official release in place. Keep my existing connection, workers, Goal, and queue.” This switches only verified code; it does not reinstall, reconnect, restart workers or dispatch work. See the [in-place update and rollback guide (Chinese)](../ieh-update.zh-CN.md).
+
 ## Send this line to Dot
 
 > Please install IEH from this repository. https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
@@ -169,7 +173,7 @@ From the repository root, `python3 -B qa/ieh_owner_goal_acceptance.py --help` li
 | --- | --- |
 | Local Goal | Keep the state directory. On a registered example, retain the baseline failure, the accepted fix and the independent holdout from `goal-evidence`. Test a pause and an interrupted run; verified rounds must not repeat. |
 | Seat viewer | Select an authorized source. Compare its published reply to the text on screen; pause or disconnect the source and check that the work clock does not keep advancing. An unconnected seat must show unknown. |
-| Pull mode with an already-running Dot worker | Verified on the local two-turn example with one initial assignment. Check that a failed artifact produces a new turn, the corrected artifact passes, and a third claim finds no work. This test does not cover automatic worker startup, background execution, remote cancellation, or model billing. |
+| Pull mode with an already-running Dot worker | Verified on the local two-turn example with one initial assignment. Check that a failed artifact remains a report until seat 6 explicitly reviews the original result and authorizes another turn, the corrected artifact passes, and a third claim finds no work. This test does not cover automatic worker startup, background execution, remote cancellation, or model billing. |
 
 **Training: staging evidence does not publish it.** The current mode accepts only the fixed sources listed above. Passing evidence is stored locally. Autonomous validation or optional manual signing can only update a separate local advisory catalog. It does not post or merge a PR, and the checklist below does not expand the permitted sources.
 

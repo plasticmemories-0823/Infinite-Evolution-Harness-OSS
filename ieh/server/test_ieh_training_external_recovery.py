@@ -15,9 +15,9 @@ import ieh_training_external_recovery as rec
 
 
 ROOT = Path(__file__).resolve().parents[1]
-FREEZE = "8e90fa07e9917a922461501e384d84b1750509e008ff8a267576b8777bfed3b7"
+FREEZE = "0acd5a9420f04b075a158fa18e1aedee5925cd47f6dc503f7ed1d9bef43f4088"
 HOLDOUT = "8bd5d4b52b20ce0c3f5e85815e4fb18ec340b5002b91d7087449a75f0a707ab9"
-RECEIPT = "2df6d8059e6cbb49e00b126fcbc3c7fe3690ba83166f8d78a0aefe9328d319ec"
+RECEIPT = "c8b799115e18b5dca3a52123eff2b717b94891e2f2333cd275ad554d94c10faa"
 
 
 def sha(raw):

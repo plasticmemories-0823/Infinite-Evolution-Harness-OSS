@@ -64,12 +64,12 @@ def handle(method, params, path, settings, *, chat0_scope=(None, None), training
         if path is None or not path.is_dir():
             result = {"status": "local_goal_state_not_configured"}
         else:
-            state = State(path)
+            state = State(path, create=False)
             if name == "ieh_host_status":
-                result = {key: value for key, value in state.host_status().items() if key != "grant_id"}
+                result = {key: value for key, value in state.host_status(read_only=True).items() if key != "grant_id"}
                 result["dot_host_connected"] = False
             else:
-                result = state.status() if name == "ieh_goal_status" else evidence(state)
+                result = state.status(read_only=True) if name == "ieh_goal_status" else evidence(state, read_only=True)
     else:
         raise IEHError("invalid_tool_arguments")
     return {"content": [{"type": "text", "text": canonical(result).decode("ascii")}], "isError": False}

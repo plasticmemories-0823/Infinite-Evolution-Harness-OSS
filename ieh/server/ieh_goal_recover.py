@@ -171,6 +171,7 @@ def observe(args):
         "schema": SCHEMA, "status": "unconfirmed", "reason": None, "resume_eligible": False,
         "operator_supplied_pair": True, "native_goal_training_binding": False,
         "automatic_host_wake": False, "native_host_connected": False, "goal_worker_dispatch": False,
+        "resume_scope": "isolated_local_training_only", "parent6_session_resume_supported": False,
         "boot": _boot(args.previous_boot_sha256), "goal": {"phase": "UNKNOWN", "epoch": None},
         "training": {"phase": "unknown", "epoch": None}, "reconciliation_required_count": None,
         "reconciliation_required_seats": None,

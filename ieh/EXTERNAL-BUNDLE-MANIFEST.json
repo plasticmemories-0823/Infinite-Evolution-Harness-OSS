@@ -10,8 +10,8 @@
     {
       "mode": "0o644",
       "path": "README.md",
-      "sha256": "3a51a8d9fa01a5861847a0af4f4f7d714fbc74d55ff17349fcb59816c36c0328",
-      "size": 9428
+      "sha256": "da834a1bb862bf7af7f72656d050456b1ee97e3a29a9380556c3bc1d19fbb174",
+      "size": 9937
     },
     {
       "mode": "0o644",
@@ -161,6 +161,12 @@
       "mode": "0o755",
       "path": "bin/ieh-parent6-external",
       "sha256": "63a3d896361634325c07a9ee259589033856fee2672a5d9bd9e453cbc980866a",
+      "size": 145
+    },
+    {
+      "mode": "0o755",
+      "path": "bin/ieh-parent6-local-recovery",
+      "sha256": "36b4b95fbefc9c0a94b24e1b9cfd2d0ab9e038fc6aed44e0975c481f63db5c2b",
       "size": 145
     },
     {
@@ -388,8 +394,8 @@
     {
       "mode": "0o644",
       "path": "docs/i18n/README.en.md",
-      "sha256": "539d4a8d79a41903dc0b2f2ca58804fa916e835c09ac6cba545719caeafdd91b",
-      "size": 18754
+      "sha256": "5ecefd04438539965577d9e815264b4567edeb041817641b3e6e03adbfca9277",
+      "size": 19237
     },
     {
       "mode": "0o644",
@@ -424,8 +430,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-bundle.zh-CN.md",
-      "sha256": "66e332c30f59150fde76b722dc8f032238658e9dc3c90e038c45f8179068a543",
-      "size": 5212
+      "sha256": "d9503211790747f5d766b17fed3fa7d6d68acfd36aa5a9ebd8e5708a945351e7",
+      "size": 5347
     },
     {
       "mode": "0o644",
@@ -448,26 +454,26 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-connect.en.md",
-      "sha256": "fba237242d5aead5bcb7b3fbbd022a998cf32070f4ab941da31739014fe4791d",
-      "size": 28329
+      "sha256": "ccffbf8b5fe4291e90490ed4ace52282d0985f7ccef1cb8e0c6eecb6a973c3c4",
+      "size": 28513
     },
     {
       "mode": "0o644",
       "path": "docs/ieh-connect.zh-CN.md",
-      "sha256": "9ac9a68e9bea6fba0684f798d2792c79e44a24571e1b31a278a9a0dfa26255b4",
-      "size": 21997
+      "sha256": "4f347effc795ff031df01a604a86434ac14947b5646ac89d711da02a251b0816",
+      "size": 22151
     },
     {
       "mode": "0o644",
       "path": "docs/ieh-connected-goal.zh-CN.md",
-      "sha256": "de7d021c5eaabec15b1366211b48584df7e3f6e34596a27d449f0c0e7a359efe",
-      "size": 5455
+      "sha256": "9155fdfd21b7fb5ea2bad85bb97e9e35c1f83feede43e66a96c22aa6a01afb20",
+      "size": 5747
     },
     {
       "mode": "0o644",
       "path": "docs/ieh-dot-continuity.zh-CN.md",
-      "sha256": "b043e06496a98239d78e98dabc7fa189dea909eb5674afb01f466c0cfb9eccb4",
-      "size": 21450
+      "sha256": "6e1e78b8aec1ae321be9425b38207cf7909d9bffeff8eccdc8e4ed0806385528",
+      "size": 26217
     },
     {
       "mode": "0o644",
@@ -604,8 +610,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-native-worker-pull.zh-CN.md",
-      "sha256": "cf27f071d344383378e01be572c8e20ac34a709e5af32729ee36ba89ad4b4dd5",
-      "size": 6944
+      "sha256": "d22724e0f310addf8683e9dcce47530200b3407d667046ce6c89f2d0ab3e07e5",
+      "size": 7037
     },
     {
       "mode": "0o644",
@@ -634,8 +640,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-parent6-external.zh-CN.md",
-      "sha256": "1310540b8074c459d10dda835c89f0f3e84be2e055f6c91dfaf61467677109c6",
-      "size": 8486
+      "sha256": "c2e58d8b0688e2153caf3162d7f504377a76ee3efff52571897da5060385fad2",
+      "size": 9814
     },
     {
       "mode": "0o644",
@@ -718,8 +724,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-plan-work.zh-CN.md",
-      "sha256": "7be18d395932604adc4c052af63e2a38ebe54d42b44ed8d52ccceec7469baf15",
-      "size": 16202
+      "sha256": "9827cccb876428746cf423e9065e976a8151d309e933112b140f57eb68a5bf84",
+      "size": 16537
     },
     {
       "mode": "0o644",
@@ -760,8 +766,8 @@
     {
       "mode": "0o644",
       "path": "docs/ieh-three-modes-acceptance.zh-CN.md",
-      "sha256": "ef30f01ec270cb694e53648ddfb8f0b1319d0177573b5d22e89cfdce71785c45",
-      "size": 4157
+      "sha256": "11dd43f0971968e70ae0c5c1df79f36a5928901ae2ccd1064d166f1e319e4a65",
+      "size": 4184
     },
     {
       "mode": "0o644",
@@ -834,6 +840,12 @@
       "path": "docs/ieh-turn-view.md",
       "sha256": "cdae0cb1c03d3087c4a7d66c1f17b103bebde319eb33044cda9f951ad6598820",
       "size": 5212
+    },
+    {
+      "mode": "0o644",
+      "path": "docs/ieh-update.zh-CN.md",
+      "sha256": "47d8545deb96c9bc046fae18e3c91db884ddac6d0e209ed81a8c13af8db9eeea",
+      "size": 5105
     },
     {
       "mode": "0o644",
@@ -928,14 +940,14 @@
     {
       "mode": "0o644",
       "path": "server/ieh_connected_goal.py",
-      "sha256": "70bea61c7532898342352ff3d30a2f8dd2e7dc8a60678d45841b5d5e735de541",
-      "size": 13530
+      "sha256": "046821ee7d4dcf868e08482bb2f5633e71f3d11e90883835c5962fb2b4ae0523",
+      "size": 15162
     },
     {
       "mode": "0o644",
       "path": "server/ieh_dot0.py",
-      "sha256": "c2a36bba841485c413ddd2b2e918780f6f3bba74ae8a72502ee59fab60bd83e9",
-      "size": 5709
+      "sha256": "ef8a02a83db1b438589f955d95252c530dafb45e525c83fc757d9c2c1c7228b2",
+      "size": 8638
     },
     {
       "mode": "0o644",
@@ -1024,8 +1036,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_goal.py",
-      "sha256": "47aadd968394e3cd039c374d0570abab28d508974028060805a5b697e6b6538c",
-      "size": 23401
+      "sha256": "9e0f1ffc8a7a95c949fd61aabdd2d63941b2f6a71be99067939591a8c538edeb",
+      "size": 23440
     },
     {
       "mode": "0o644",
@@ -1072,8 +1084,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_goal_recover.py",
-      "sha256": "045d6351218865adcb4c65e7a80bfef235004b50388c8e929bf108ce3c28eaf5",
-      "size": 21303
+      "sha256": "c11a1d75936c18157c428d302b0782fee9d8155505abe6a340121050eb4a85c5",
+      "size": 21402
     },
     {
       "mode": "0o644",
@@ -1156,8 +1168,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_main.py",
-      "sha256": "dbd47e6deda94ea05b15478fb87407818d9b5ca26f02bec1d66b1e543135d636",
-      "size": 13138
+      "sha256": "a21cac2b393cae2010fb3ec578238c3406a9fd957d6e1bb52d4d727e34d67499",
+      "size": 13411
     },
     {
       "mode": "0o644",
@@ -1174,8 +1186,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_mcp.py",
-      "sha256": "4470561daec4748351854f371a06f41256a574381b615566cf1b3ced36b9b294",
-      "size": 6462
+      "sha256": "8191d11b580effb6fa30c55265b6d056a11f51bc57699a521f0bbb61aaf60dd7",
+      "size": 6520
     },
     {
       "mode": "0o644",
@@ -1186,8 +1198,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_modes.py",
-      "sha256": "5ff8de1de121618606ba4e6284be10f670eecb9808ad3c50555e8efa20c005fd",
-      "size": 33668
+      "sha256": "458c1fce1e051d090f3ec1321f92831be78e1277fad139c7ffd106144450ce17",
+      "size": 34718
     },
     {
       "mode": "0o644",
@@ -1228,32 +1240,32 @@
     {
       "mode": "0o644",
       "path": "server/ieh_parent6_continuity.py",
-      "sha256": "3d7ccaf6cee8fd0fa79237f56d6f73ed2e86bef910679383b7a9b820c6c01549",
-      "size": 27699
+      "sha256": "7efe2e398386352e6d41a88d223c7e68f98a92f140f187f2ac4b3ce02ec25aa1",
+      "size": 28704
     },
     {
       "mode": "0o644",
       "path": "server/ieh_parent6_continuity_watch.py",
-      "sha256": "53ca2b65e5c81332e42155ef4eb8b63a9780c33b13609f7bf4fa1aa0f26ab340",
-      "size": 6481
+      "sha256": "d1c82682a8c91436f4acf115233be941d365fda9e93b48349d9a30559f41239f",
+      "size": 7045
     },
     {
       "mode": "0o644",
       "path": "server/ieh_parent6_external.py",
-      "sha256": "2a281ada14c8e373e9e64342bae368970a7eceb961b41a9a6c800119bc3d69ea",
-      "size": 33873
+      "sha256": "82b5d1bd982bbc93b94fcd9eb910bb0c3ddd6b91ee0c6ee89265ecdf99493996",
+      "size": 34465
     },
     {
       "mode": "0o644",
       "path": "server/ieh_parent6_external_entry.py",
-      "sha256": "0d8dcc2a9a65e9c663adedb573e3066812670e851d1b3dafee88ade5f2e68086",
-      "size": 15030
+      "sha256": "298a434f246043351bb478d021fc70c0634b3136b217ac263b10f26a1e412280",
+      "size": 15288
     },
     {
       "mode": "0o644",
       "path": "server/ieh_parent6_external_state.py",
-      "sha256": "7f225fb27f44630df3e6b64442d046a118d2929c96d6a0c9bd679acef3f11b7a",
-      "size": 48093
+      "sha256": "670f3ec16d58bc0ea7e75b335916e533e87a78ba1a70e5c3aac1b955d4e00a5c",
+      "size": 50377
     },
     {
       "mode": "0o644",
@@ -1263,9 +1275,15 @@
     },
     {
       "mode": "0o644",
+      "path": "server/ieh_parent6_local_recovery.py",
+      "sha256": "d8c4a3464b9a938e5397eadc051247f1d2e658700d08da8d90e0747c15bba669",
+      "size": 22113
+    },
+    {
+      "mode": "0o644",
       "path": "server/ieh_parent6_reconcile.py",
-      "sha256": "947305d5b88a68e5d9adbd895f2ca66eeaeef6a0643befad88660a5f694157ad",
-      "size": 14583
+      "sha256": "82ff4fbbeb3d10d0f0e49646bff36483247d461bbe29965302f95e207e7677f9",
+      "size": 15551
     },
     {
       "mode": "0o644",
@@ -1282,8 +1300,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_parent6_state.py",
-      "sha256": "012a4dcb8ebb24403cf99dee4a07f93032a93b9b1ae6289056317914def7ca4b",
-      "size": 38126
+      "sha256": "a0e0c0c873a90dc79f769a73773da7685ddb831b8675cabac9ec524467a5483d",
+      "size": 38865
     },
     {
       "mode": "0o644",
@@ -1372,14 +1390,14 @@
     {
       "mode": "0o644",
       "path": "server/ieh_plan_work.py",
-      "sha256": "7c0f7313e1efb0c78bea17c8420cd2ec4d78aac74fc131bbc6a08c09ee82af7e",
-      "size": 37670
+      "sha256": "97de23a4f49c2f596f804ed8398eac46e40d583654c32b8afc53301487eb72e6",
+      "size": 40454
     },
     {
       "mode": "0o644",
       "path": "server/ieh_plan_work_ledger.py",
-      "sha256": "34390dee2f510ec8242853fe5e311c821229ff8e48a9f2f97aa2db401683612c",
-      "size": 9773
+      "sha256": "4627567cf20855e6c9db870b696749d5e1e9b09eb33396dcfae581a6331ae024",
+      "size": 11834
     },
     {
       "mode": "0o644",
@@ -1444,8 +1462,8 @@
     {
       "mode": "0o644",
       "path": "server/ieh_seat_feed.py",
-      "sha256": "c5cfa619916caa2053267accbc857c191294e8275493ead4a8a929a2e3d58745",
-      "size": 41362
+      "sha256": "0a95c27a7d21ac68671ae5952adf6029248f9a4a7b96f8441aa2be65f112ff89",
+      "size": 41661
     },
     {
       "mode": "0o644",
@@ -1480,7 +1498,7 @@
     {
       "mode": "0o644",
       "path": "server/ieh_training_auto_promote.py",
-      "sha256": "a32400203803c50645716933bae9613c91cd03f07cebdb9fc560d2b3d3a3533c",
+      "sha256": "bf5f646ff1b3b0af8bdd11532df603c9303566c1e9608bfe5ce5d066f3304c26",
       "size": 43737
     },
     {
@@ -1522,7 +1540,7 @@
     {
       "mode": "0o644",
       "path": "server/ieh_training_external_recovery.py",
-      "sha256": "df1630785cffec946816c6d0c3f9f39b655510eaec31c85a9a54ef90eefd2964",
+      "sha256": "c25859be9869cf4a87a3a9716c3b724a462024aa36eb65920df345a0a5aba64d",
       "size": 22715
     },
     {
@@ -1641,9 +1659,15 @@
     },
     {
       "mode": "0o644",
+      "path": "server/ieh_update.py",
+      "sha256": "bd7c3a188bfe5df9e56eefb30e1e8f0bf57f5cd9f4427bc507740b333e3ed6ce",
+      "size": 12144
+    },
+    {
+      "mode": "0o644",
       "path": "server/ieh_watch0.py",
-      "sha256": "1fcce5003cbdcb8984e01941e585bee6f04e2f8c46cd598cc1dbc533c6bf3dc8",
-      "size": 26275
+      "sha256": "a620005f2db54a83d0d5068145825b8972eb83899a816f38b2913e677b4aba25",
+      "size": 31016
     },
     {
       "mode": "0o644",
@@ -1678,8 +1702,8 @@
     {
       "mode": "0o644",
       "path": "server/test_ieh_parent6_external_state.py",
-      "sha256": "c9e86aa2655f53bf68e6d169af6f5b03cd09a18b58e7a5f2de4c37bfdc881156",
-      "size": 23734
+      "sha256": "f676752436b381bf7767912fb2ce00d29190ad49c87b96c96f03e93cfe5c05a2",
+      "size": 23695
     },
     {
       "mode": "0o644",
@@ -1696,7 +1720,7 @@
     {
       "mode": "0o644",
       "path": "server/test_ieh_training_external_recovery.py",
-      "sha256": "b20c662495b80a598768f78a4b4ab23959c49c68c3514233dc5062424a7673e5",
+      "sha256": "374a08b3a3f151d662346ffe9f28e281755d4f8105d3d604f42967a00b8d304f",
       "size": 10839
     },
     {
@@ -1720,8 +1744,8 @@
     {
       "mode": "0o644",
       "path": "server/tests/test_ieh_parent6_external.py",
-      "sha256": "8199d89b9006596961fad72514a90eb4ba0f4cb0700d1609e86ed6b1abbf6b6b",
-      "size": 15435
+      "sha256": "d9900bd255188934969091c19ba7e2a957311fff3e5d8a0a92f91da002fec777",
+      "size": 15791
     },
     {
       "mode": "0o644",
@@ -1768,8 +1792,8 @@
     {
       "mode": "0o644",
       "path": "skills/ieh-init/SKILL.md",
-      "sha256": "2c27df95d0b181c2782a41308bcedf4a535fd5a808f884fbf7f10195bc6ae578",
-      "size": 9648
+      "sha256": "00fe35d86d744946de7070b4ea903c1af0cd7f2eb2341f685cc430241fb69882",
+      "size": 10463
     },
     {
       "mode": "0o644",
@@ -1798,8 +1822,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_chat0_status_clarity.py",
-      "sha256": "cc537e396e1af01c5382fafa43ff860c76e6feddb55621225defe8040228348f",
-      "size": 24661
+      "sha256": "2e29b756639c6217c07a981480fcf96fe1b0825f9e9230b62e365a74dcc96bcc",
+      "size": 24974
     },
     {
       "mode": "0o644",
@@ -1810,8 +1834,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_connect_first_run.py",
-      "sha256": "e18fe74bf180d5999bf2df9fe1b55b13d0f85c5407b453f5d250d1d5774bdfb2",
-      "size": 22227
+      "sha256": "ca6999d083e4cc3d1678004827db1b105cb9fa37b07d6a4c77ad3d1cf6343386",
+      "size": 22249
     },
     {
       "mode": "0o644",
@@ -1828,20 +1852,20 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_connected_goal.py",
-      "sha256": "dac473ebe014c3a34eb2182a603fe6c1353cf2d3a789318fcc889463b9ed3f4f",
-      "size": 6747
+      "sha256": "c5f58d27f4a9b5f6a61bab68f2cee51d5aea36728c6f91465c7b9f603e629936",
+      "size": 8078
     },
     {
       "mode": "0o644",
       "path": "tests/test_ieh_continuity_workbench.py",
-      "sha256": "36c404cc24a690fdaa6781913172ab7a43e76a1cb276cf79e2d20a1a93966675",
-      "size": 8317
+      "sha256": "9a66062ae635c5026d480bee1266b63f1979ec4173815d0f98198264063ec283",
+      "size": 8326
     },
     {
       "mode": "0o644",
       "path": "tests/test_ieh_dot_continuity_acceptance.py",
-      "sha256": "2efe3d74e21a8bbe081ba6446a0ba9fd515004097adb39e6d85fac17a29da219",
-      "size": 49404
+      "sha256": "bdaf4e2b510f6d5b8fb0b2a733c243839c2922a7e45e9f20707b5ef17547bb90",
+      "size": 49837
     },
     {
       "mode": "0o644",
@@ -1852,14 +1876,14 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_frontend_dashboard.py",
-      "sha256": "022016252f6e0e5f3924280692c1648b694a26471cb436e2d467cf0f4819623a",
-      "size": 16037
+      "sha256": "85191aac3079b08531010bb61030604b6f383f86d7db3bf50e23419623d88d6a",
+      "size": 16681
     },
     {
       "mode": "0o644",
       "path": "tests/test_ieh_frontend_plan_history.py",
-      "sha256": "291484ceb676f00c068d3016fa38009bd95ebc01720cbae4f2fd9ecc787af67f",
-      "size": 7147
+      "sha256": "54af03d3bed74ab669bce7468a7858e81853f71bbdcd3a38ee0860df4ef7a5e9",
+      "size": 7208
     },
     {
       "mode": "0o644",
@@ -1947,9 +1971,15 @@
     },
     {
       "mode": "0o644",
+      "path": "tests/test_ieh_parent6_local_recovery.py",
+      "sha256": "514dace2c24c06b8bd063b409365a690ab2812744fe9455cea8ffd1142fb28ad",
+      "size": 12516
+    },
+    {
+      "mode": "0o644",
       "path": "tests/test_ieh_parent6_worker_follow.py",
-      "sha256": "11d862f7c6ccbd1eaebe193546b3fd373134200e8b903e6a13934141c9c096e9",
-      "size": 16907
+      "sha256": "9b8b084b60d3419a2867a35bb19c2eebe085fbb4d14cedc4b63524b3057e34f9",
+      "size": 16962
     },
     {
       "mode": "0o644",
@@ -1990,8 +2020,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_plan_retained_room_acceptance.py",
-      "sha256": "9589b1c93054464ba6525092e098d4775862dda40464aaf20a14483a4e0aec7f",
-      "size": 26260
+      "sha256": "cd49893d0386a82bd0af93d36739eaf16f2e3d8d656c88c7e50a6c363af778e9",
+      "size": 26534
     },
     {
       "mode": "0o644",
@@ -2008,8 +2038,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_plan_work.py",
-      "sha256": "35d357552aecfb909cf72e98aeacc205ed7f82e684a114ba93ee6ad6401c9f66",
-      "size": 16701
+      "sha256": "d47fdb40f0b947e16f940b278a9d6712dd0b0ed6466ba4789549b93e716a38bb",
+      "size": 17973
     },
     {
       "mode": "0o644",
@@ -2032,8 +2062,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_restart_transfer.py",
-      "sha256": "11f54906d02a6944f9d47e45a8690e3493a39b0219adabcfde957047f4a71373",
-      "size": 18864
+      "sha256": "3406d2f081bd209b4875f165170b56c4a2bf6ef57f9aa2ea91dcf5e123dc406e",
+      "size": 19033
     },
     {
       "mode": "0o644",
@@ -2050,8 +2080,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_three_modes_acceptance.py",
-      "sha256": "01a10dcc2fed0f73b4dd376d20467f01e3f1813b638c799a216625e61bdc110f",
-      "size": 17252
+      "sha256": "f292769c161779aa84991c6b9199e4c54bb6b45d57dea9c583480269c25f6c52",
+      "size": 17540
     },
     {
       "mode": "0o644",
@@ -2068,7 +2098,7 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_training_mode_independent.py",
-      "sha256": "3340c1bc87ff9d484a47542131e25aaa373e5d99a5917c01259217bf31ace195",
+      "sha256": "feb9ee295045ed5db94b2e0429f66fa26ed4a8165afef9dc932b8f0935245b6a",
       "size": 19669
     },
     {
@@ -2079,9 +2109,15 @@
     },
     {
       "mode": "0o644",
+      "path": "tests/test_ieh_update.py",
+      "sha256": "77b5844f94847b813d04da5f0b02b3685c3c9fe10ba99aec9df0d11dfc9b07fd",
+      "size": 18179
+    },
+    {
+      "mode": "0o644",
       "path": "tests/test_ieh_watch0.py",
-      "sha256": "80f5825d6e1449cb69553603c5abdff0298ced55fdaaff5aa22c53f08032df5b",
-      "size": 15797
+      "sha256": "431201881da9ff89cc15cc915686c86af83afe40f4d341349211390e911bf55b",
+      "size": 21448
     },
     {
       "mode": "0o644",
@@ -2098,14 +2134,14 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_workflow_review_view.py",
-      "sha256": "51276ef35134ac0f734bf241b57319333c3bf6a5e030f7a1ed40588d2f4ccf1e",
-      "size": 19393
+      "sha256": "4fff1fcd1e0d5896ee65aae84b9bce9488cd237f3d0a40eff0d62f9413516393",
+      "size": 19687
     },
     {
       "mode": "0o644",
       "path": "tests/test_ieh_workspace.py",
-      "sha256": "fb7dcd73820e96c71a5de1f75a797280751103b1ebbc2ed104e0b20ec2bde670",
-      "size": 12145
+      "sha256": "13ede31e86ef1f5d8b2a7262a5e5e2bfe7b5051b5eb52c72d680edd3ccaac2b1",
+      "size": 12154
     },
     {
       "mode": "0o644",
@@ -2128,8 +2164,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_parent6_external_integration.py",
-      "sha256": "ed54135caba37ea423582a323dd09b850743d124d1b11ef651b5a88071f35f66",
-      "size": 29185
+      "sha256": "a8918e34dda0fb22959d6e5190c8c122cc55287d90f7b16f53ed77c297b2cf60",
+      "size": 31913
     },
     {
       "mode": "0o644",
@@ -2158,8 +2194,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_parent6_successor_work.py",
-      "sha256": "739b86796527d1f8be83d073426d0200c49d801187bed590ebc05f73de4a1344",
-      "size": 11085
+      "sha256": "c0c2626e16cb9f11e335b25c30188d5d6b896a0ea23a185d0c49e2efd1bb8789",
+      "size": 12991
     },
     {
       "mode": "0o644",

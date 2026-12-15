@@ -104,7 +104,8 @@ def _create_room(fd, room_id, owner, shown):
 
 def _current(fd, secret=None):
     cfg = _read_local(fd, CONFIG)
-    need(exact(cfg, "schema", "goal_path", "scope", "catalog", "recipe", "pins", "intent_sha256", "authority_sha256")
+    extra = ("parent6_review",) if "parent6_review" in cfg else ()
+    need(exact(cfg, "schema", "goal_path", "scope", "catalog", "recipe", "pins", "intent_sha256", "authority_sha256", *extra)
          and cfg["schema"] in (SCHEMA, PICKER_SCHEMA) and ledger.valid_scope(cfg["scope"]) and issha(cfg["authority_sha256"])
          and type(cfg["goal_path"]) is str, "plan_work_binding_unavailable")
     if secret is not None:
@@ -127,11 +128,33 @@ def _current(fd, secret=None):
          and bind.identifier(rec["room_id"]) and bind.identifier(rec["owner_id"])
          and rec["snapshot"] == _snapshot(fd, shown) and described == _display(cfg)
          and shown["status"] == "awaiting_confirmation", "plan_work_exact_display_changed")
+    if extra:
+        review = cfg["parent6_review"]
+        need(exact(review, "plan_path", "room_id", "owner_id", "revision_sha256", "seal")
+             and type(review["plan_path"]) is str and Path(review["plan_path"]).is_absolute()
+             and os.path.samestat(Path(review["plan_path"]).lstat(), os.fstat(fd))
+             and review["room_id"] == rec["room_id"] and review["owner_id"] == rec["owner_id"]
+             and review["revision_sha256"] == rec["snapshot"]["revision_sha256"]
+             and issha(review["seal"]), "plan_work_parent6_review_unverified")
     return cfg, rec
 
 
+def _review_fields(cfg, review):
+    return [review["plan_path"], review["room_id"], review["owner_id"], review["revision_sha256"],
+            cfg["authority_sha256"], cfg["intent_sha256"]]
+
+
+def _parent_review(cfg, path, room_id, owner, revision, authority):
+    review = dict(plan_path=str(path), room_id=room_id, owner_id=owner, revision_sha256=revision)
+    review["seal"] = ledger.parent6_review(Path(cfg["goal_path"]), cfg["scope"],
+                                           _review_fields(cfg, review), authority=authority)
+    return {**cfg, "parent6_review": review}
+
+
 def _scope_live(cfg):
-    ledger.live(Path(cfg["goal_path"]), cfg["scope"])
+    review = cfg.get("parent6_review")
+    need(type(review) is dict, "plan_work_parent6_review_required")
+    ledger.parent6_review(Path(cfg["goal_path"]), cfg["scope"], _review_fields(cfg, review), seal=review["seal"])
 
 
 def _repository_ready(cfg):
@@ -155,7 +178,8 @@ def _configured(cfg, value):
 
 
 def create(path, *, external_state, goal_id, seat, operation, room_id, owner, secret, document, catalog_dir, allowed,
-           repository=None, expect_head=None, worktree_parent=None):
+           repository=None, expect_head=None, worktree_parent=None, parent_authority=None):
+    need(issha(parent_authority) and parent_authority != secret, "plan_work_separate_parent6_authority_required")
     need(bind.identifier(room_id) and bind.identifier(owner) and issha(goal_id)
          and seat in external.CHILDREN and external.isop(operation), "plan_work_verified_scope_required")
     path, goal_path = _absolute(path), _absolute(external_state)
@@ -165,7 +189,7 @@ def create(path, *, external_state, goal_id, seat, operation, room_id, owner, se
     _separate(path, goal_path, catalog_dir, repository, worktree_parent)
     with external.private_dir(path.parent):
         pass
-    pin = ledger.public_pin(goal_path, seat, goal_id, operation)
+    pin = ledger.public_pin(goal_path, seat, goal_id, operation, parent_authority=parent_authority)
     if any(x is not None for x in (repository, expect_head, worktree_parent)):
         need(catalog_dir is None, "plan_repo_separate_catalog_required")
         catalog = repo.catalog(repository, expect_head, worktree_parent, allowed)
@@ -174,9 +198,9 @@ def create(path, *, external_state, goal_id, seat, operation, room_id, owner, se
     schema = PICKER_SCHEMA if repo.is_catalog(catalog) else SCHEMA
     cfg = _configured({"schema": schema, "scope": pin, "goal_path": str(goal_path),
                        "catalog": catalog, "authority_sha256": _cap(secret)}, document)
-    _scope_live(cfg)
     shown = draft.create(path, _display(cfg), 6, for_review=True)
     with draft._locked(path, writing=True) as fd:
+        cfg = _parent_review(cfg, path, room_id, owner, shown["revision_sha256"], parent_authority)
         _write_local(fd, CONFIG, cfg)
         rec = _create_room(fd, room_id, owner, shown)
         _write_local(fd, room.CONFIG, rec)
@@ -196,7 +220,8 @@ def show(path, secret):
         return _card(rec, cfg)
 
 
-def revise(path, secret, revision, document):
+def revise(path, secret, revision, document, *, parent_authority=None):
+    need(issha(parent_authority) and parent_authority != secret, "plan_work_separate_parent6_authority_required")
     with draft._locked(_absolute(path), writing=True) as fd:
         cfg, rec = _current(fd, secret)
         _scope_live(cfg)
@@ -208,9 +233,12 @@ def revise(path, secret, revision, document):
             cfg = {**cfg, "schema": PICKER_SCHEMA}
         changed = _configured(cfg, document)
         entry = draft._append(history, _display(changed), True)
+        shown = draft._view(history, entry)
+        changed = _parent_review(changed, path, rec["room_id"], rec["owner_id"],
+                                 shown["revision_sha256"], parent_authority)
         draft._write(fd, history)
         _write_local(fd, CONFIG, changed)
-        rec = _create_room(fd, rec["room_id"], rec["owner_id"], draft._view(history, entry))
+        rec = _create_room(fd, rec["room_id"], rec["owner_id"], shown)
         _write_local(fd, room.CONFIG, rec)
         return _card(rec, changed)
 
@@ -389,7 +417,8 @@ def read_status(path, expected_revision_sha256=None):
                "revision_sha256": rev, "intent_sha256": cfg["intent_sha256"], "goal_id": w["goal_id"],
                "project_id": w["project_id"], "seat": w["seat"], "work_operation_id": w["work_operation_id"],
                "claim_observed": False, "start_observed": False, "terminal_observed": False,
-               "receipt_count": 0, "replay_authorized": False, **no_effect}
+               "receipt_count": 0, "replay_authorized": False,
+               "parent6_review": "bound" if "parent6_review" in cfg else "legacy_read_only", **no_effect}
         if repo.is_catalog(cfg["catalog"]):
             out.update(repository_plan=True, base_head=cfg["catalog"]["head"], branch=cfg["catalog"]["branch"],
                        isolated_worktree_edited=None if frames else False, source_checkout_modified=False,
@@ -479,6 +508,7 @@ def _book(fd, cfg, h, auth, previous, frame):
 
 def _work_guard(fd, expected, *, follow=False):
     cfg, rec = _current(fd)
+    _scope_live(cfg)
     item, h = _read_handoff(fd, cfg, rec)
     need(not repo.is_catalog(cfg["catalog"]) or timed(cfg), "plan_repo_new_owner_picker_required")
     need(h is not None and item is not None and h["operation"]["operation_id"] == expected
@@ -630,6 +660,7 @@ def main():
     cli.add_argument("--host-fd", type=int, help="trusted room relay's private ephemeral capability, never for the worker")
     s = cli.add_subparsers(dest="action", required=True)
     init = s.add_parser("draft")
+    init.add_argument("--parent-key-fd", type=int, help="original independent seat 6 capability, separate from --host-fd")
     init.add_argument("--external-state", required=True, type=Path)
     init.add_argument("--goal-id", required=True)
     init.add_argument("--work-operation", required=True)
@@ -643,6 +674,7 @@ def main():
     init.add_argument("--input", action="append", default=[], help="host-selected logical catalog name")
     rev = s.add_parser("revise")
     rev.add_argument("--expect", required=True)
+    rev.add_argument("--parent-key-fd", type=int, help="original independent seat 6 capability, separate from --host-fd")
     for name in ("show", "register", "approve", "withdraw"):
         s.add_parser(name)
     stat = s.add_parser("status")
@@ -674,15 +706,21 @@ def main():
             need(a.host_fd is not None, "plan_work_trusted_room_authority_required")
             salt = external._bounded_fd(a.host_fd, 65).decode("ascii").removesuffix("\n")
             _cap(salt)
+            parent = None
+            if a.action in ("draft", "revise"):
+                need(type(a.parent_key_fd) is int and a.parent_key_fd >= 3
+                     and a.parent_key_fd != a.host_fd, "plan_work_separate_parent6_authority_required")
+                parent = external.parent_secret(argparse.Namespace(parent_key_fd=a.parent_key_fd, parent_key_file=None))
             if a.action == "draft":
                 outcome = create(a.plan_state, external_state=a.external_state, goal_id=a.goal_id, seat=a.seat,
                                  operation=a.work_operation, room_id=a.room, owner=a.owner,
                                  secret=salt, document=_stdin(), catalog_dir=a.catalog_dir, allowed=a.input,
-                                 repository=a.repository, expect_head=a.expect_head, worktree_parent=a.worktree_parent)
+                                 repository=a.repository, expect_head=a.expect_head, worktree_parent=a.worktree_parent,
+                                 parent_authority=parent)
             elif a.action == "verify-worktree":
                 outcome = verify_worktree(a.plan_state, salt, a.expect, a.operation)
             elif a.action == "revise":
-                outcome = revise(a.plan_state, salt, a.expect, _stdin())
+                outcome = revise(a.plan_state, salt, a.expect, _stdin(), parent_authority=parent)
             elif a.action == "show":
                 outcome = show(a.plan_state, salt)
             else:

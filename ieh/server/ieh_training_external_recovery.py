@@ -22,14 +22,14 @@ HOLDOUT_SCHEMA = "ieh.training.external-recovery-holdout/v1"
 RECEIPT_SCHEMA = "ieh.training.external-recovery-evidence/v1"
 HOLDOUT_FILE = "config/ieh-training-external-recovery-holdout.json"
 PINNED_HOLDOUT_SHA256 = "8bd5d4b52b20ce0c3f5e85815e4fb18ec340b5002b91d7087449a75f0a707ab9"  # independently provided after candidate freeze
-PINNED_FREEZE_SHA256 = "8e90fa07e9917a922461501e384d84b1750509e008ff8a267576b8777bfed3b7"
+PINNED_FREEZE_SHA256 = "0acd5a9420f04b075a158fa18e1aedee5925cd47f6dc503f7ed1d9bef43f4088"
 _BASELINE_NAME = "pinned-current-worker-claim-recovery-projection/v1"
 _SOURCES = (
-    ("server/ieh_parent6_external.py", "2a281ada14c8e373e9e64342bae368970a7eceb961b41a9a6c800119bc3d69ea",
+    ("server/ieh_parent6_external.py", "82b5d1bd982bbc93b94fcd9eb910bb0c3ddd6b91ee0c6ee89265ecdf99493996",
      "current worker claim, status and result responses"),
-    ("server/ieh_parent6_external_state.py", "7f225fb27f44630df3e6b64442d046a118d2929c96d6a0c9bd679acef3f11b7a",
+    ("server/ieh_parent6_external_state.py", "670f3ec16d58bc0ea7e75b335916e533e87a78ba1a70e5c3aac1b955d4e00a5c",
      "exact scope and durable reconciliation rules"),
-    ("docs/ieh-parent6-external.zh-CN.md", "1310540b8074c459d10dda835c89f0f3e84be2e055f6c91dfaf61467677109c6",
+    ("docs/ieh-parent6-external.zh-CN.md", "c2e58d8b0688e2153caf3162d7f504377a76ee3efff52571897da5060385fad2",
      "first-party external recovery guidance"),
 )
 _BASENAME = re.compile(r"[a-z][a-z0-9._-]{0,95}\Z")

@@ -46,7 +46,7 @@ _SOURCES = {
     },
     "external-recovery": {
         "domain": "external-recovery-v1", "license": "first-party-owner-local-only",
-        "source_sha256": "8b7d037b335af9e52f4caa27b4ed61fde6fcf0ea8d3bd17b55d203cfc17d9a64",
+        "source_sha256": "08d4423213bc50c0a901a252cbfc231b89920b7dd5c25e2c65dd88bd30e59f21",
         "holdout_sha256": "8bd5d4b52b20ce0c3f5e85815e4fb18ec340b5002b91d7087449a75f0a707ab9",
     },
     "semver": {
