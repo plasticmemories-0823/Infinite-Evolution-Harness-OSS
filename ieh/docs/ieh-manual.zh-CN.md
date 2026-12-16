@@ -6,7 +6,7 @@ Infinite Evolution Harness（IEH）是 **Workbench 改名后的同一项目**，
 
 ## 安装 IEH
 
-把 [Infinite Evolution Harness 仓库链接](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) 发给 Dot，说明“请按这个仓库安装 IEH”。按[接入手册](ieh-connect.zh-CN.md)，Dot 在首次安装成功后应主动在原会话说明用法，获准时把完整中文使用说明书存入你的库并随消息附上。交付不全时报告缺项和本机手册位置。本机安装及显示说明不派工、不唤醒工位、不调用模型。另行要求接通后才核验外置工位。这是在获准电脑上使用外置源码，不注册官方插件，不替换现用 Dot。
+把 [Infinite Evolution Harness 仓库链接](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) 发给 Dot，说明“请先向我说明 IEH 不能锁定实际路由或保证不降档，缺少平台回执就标未知，再为我安装 IEH”。Dot 必须在任何自动安装或初始化动作前，在原对话发出[安装前告知](ieh-connect.zh-CN.md#before-install)。按同一接入手册，Dot 在首次安装成功后应主动在原会话说明用法，获准时把完整中文使用说明书存入你的库并随消息附上。交付不全时报告缺项和本机手册位置。本机安装及显示说明不派工、不唤醒工位、不调用模型。另行要求接通后才核验外置工位。这是在获准电脑上使用外置源码，不注册官方插件，不替换现用 Dot。
 
 ## 1. 第一次使用
 

@@ -1,5 +1,10 @@
 # Infinite Evolution Harness (IEH)
 
+> [!IMPORTANT]
+> **Before installing: IEH does not lock the actual model or effort.** Even when you request GPT‑6.3 Astra · Persistent, IEH can only submit a model and reasoning-effort request. It cannot lock the platform’s routing, independently verify the actual route, model or effort, or guarantee against downgrades. Without a trusted platform receipt for the same run, report unconfirmed actual routing, model or effort as unknown.
+>
+> Before taking any automated installation or initialization action, Dot must tell you these limits in the original chat. If it cannot deliver that notice there, it must stop before making changes.
+
 [简体中文](../../README.md) · **English** · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 
 ## Update an existing installation
@@ -8,24 +13,38 @@ Tell the Dot that can access the original installation: “Update this IEH insta
 
 ## Send this line to Dot
 
-> Please install IEH from this repository. https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+> First tell me in this chat that IEH can only request a model and reasoning effort, cannot lock routing or independently verify what ran, and cannot guarantee against downgrades. Without a trusted platform receipt, mark actual values as unknown. Then install IEH from this repository. https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
 After the first successful installation, Dot should explain how to use IEH in the original chat. With permission it should save the [full user guide in Simplified Chinese](../ieh-user-guide.zh-CN.md) in your Library and attach it to the message. If a step is blocked, Dot should tell you which one and where to find the local copy. No extra `start` is needed. The local installer and guide do not dispatch or wake workers or call a model.
 
 **To install and verify all six seats**, use this request instead:
 
-> Use the connection guide in this repository to install IEH on this computer, connect all six external seats, verify each one and tell me the result: https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+> First tell me in this chat that IEH can only request a model and reasoning effort, cannot lock routing or independently verify what ran, and cannot guarantee against downgrades. Without a trusted platform receipt, mark actual values as unknown. Then follow this repository’s connection guide to install IEH here, connect the six external seats, and verify and report each result: https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
-Dot needs access to the repository, the target Linux workspace and a host that can list and start real agents. No terminal commands or manual MCP setup are required from you. Starting agents may use your account allowance. [Connection guide for Dot](../ieh-connect.en.md) · [中文](../ieh-connect.zh-CN.md)
+Dot needs access to the repository, the target Linux workspace and a host that can list and start real agents. No terminal commands or manual MCP setup are required from you. Starting agents may use your account allowance. [Before-install instructions for Dot](../ieh-connect.en.md#before-install) · [中文](../ieh-connect.zh-CN.md#before-install)
 
 The host connects seat 6 first. Only that instance of 6 can attach its five direct reports. If the host cannot do that, Dot should report the missing capability and the verified count. `init` only saves settings. `external_verified` means the six external checks passed, not that a native plugin was installed or that the agents are online now.
+
+## Output comparisons: images are not routing receipts
+
+**Images 1 and 2: two outputs for the same tram task.** The user reported a possible drop in quality in the Dot output (image 1); its actual route was not verified. The user labeled image 2 “local Codex 6.3.” That label is not a platform receipt. This is not a controlled routing test.
+
+| Image 1 · Dot tram | Image 2 · Local Codex tram |
+| --- | --- |
+| ![Image 1: Dot tram render](../../assets/readme-output-examples/01-dot-tram.webp) | ![Image 2: user-labeled local Codex tram render](../../assets/readme-output-examples/02-codex-local-tram.webp) |
+
+**Images 1 and 3: historical comparison across different tasks.** Image 3 is an earlier Miami scene from Dot, included only as a reference for style and detail. It is not a baseline for the tram task.
+
+![Image 3: an earlier Miami coastline render from Dot](../../assets/readme-output-examples/03-earlier-dot-miami.webp)
+
+Visual differences and third-party similarity scores can inform a comparison of outputs, but neither verifies routing or establishes that a downgrade occurred. These examples are reproduced with permission and are not included in this repository’s MIT grant.
 
 ## Working with Dot
 
 - **“6: Compare these two schedules and flag conflicts.”** Dot (0) passes authorized IEH work to the coordinator (6) in your own words. Only 6 assigns work to seats 1–5.
 - **“0: How is it going? Show me a new preview if there is one.”** During work, 0 checks the records about every five minutes by default, without messaging or waking anyone. It reports meaningful changes and attaches only new previews that match the current work. This needs host scheduling, permission and confirmed setup. Installation alone sets no timer.
 - **“0: Queue two jobs. Picnic: check meeting times. Rain plan: list indoor venues.”** Choose any names. Dot holds both without interrupting 6. Only when the current task is verified complete does Dot pass on the first request verbatim. The second waits until the first is complete.
-- **“Restart all seats and continue my Goal.”** Only on an explicit request can a capable host open fresh sessions without the old chat. Keep the hierarchy, model and reasoning effort for each seat, the original Goal and the queue. Check uncertain outcomes before doing more. To cancel a Goal, identify it explicitly.
+- **“Restart all seats and continue my Goal.”** Only on an explicit request can a capable host open fresh sessions without the old chat. Keep the hierarchy, requested model and reasoning effort for each seat, the original Goal and the queue. Check uncertain outcomes before doing more. To cancel a Goal, identify it explicitly.
 
 See the [host steps and limitations](../ieh-connect.en.md#continuity).
 

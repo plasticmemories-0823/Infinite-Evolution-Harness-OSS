@@ -1,18 +1,21 @@
 # Infinite Evolution Harness (IEH)
 
+> [!IMPORTANT]
+> **Avant l’installation :** Même si vous demandez GPT‑6.3 Astra · Persistent, IEH peut seulement envoyer une demande de modèle et de niveau de raisonnement. Il ne peut ni imposer le routage de la plateforme, ni vérifier lui-même le routage, le modèle ou le niveau réellement utilisés, ni garantir l’absence de basculement vers un modèle ou un niveau inférieur. Sans preuve fiable de la plateforme pour la même exécution, toute valeur non confirmée doit être indiquée comme inconnue. Dot doit vous prévenir dans la conversation d’origine avant toute installation ou initialisation automatisée. S’il ne peut pas vous y prévenir, il doit s’arrêter.
+
 [简体中文](../../README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Español](README.es.md) · **Français**
 
 ## Envoyez cette phrase à Dot
 
-> Installe IEH à partir de ce dépôt. https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+> D’abord, explique-moi dans ce chat les limites d’IEH pour demander et vérifier le modèle et agir sur le routage. Ensuite, installe IEH à partir de ce dépôt. https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
 À la première installation réussie, Dot doit expliquer le fonctionnement dans la conversation d’origine. Avec votre autorisation, il doit enregistrer le [guide complet en chinois simplifié](../ieh-user-guide.zh-CN.md) dans votre bibliothèque et le joindre au message. En cas de blocage, il doit préciser l’étape manquante et où trouver la copie locale. Pas besoin de lancer `start`. Le programme d’installation local et le guide n’attribuent aucune tâche, ne réveillent aucun agent et ne font appel à aucun modèle.
 
 **Pour installer IEH et vérifier les six postes**, envoyez plutôt cette demande :
 
-> Suis le guide de connexion du dépôt pour installer IEH sur cet ordinateur, connecter les six postes externes, vérifier chaque poste et me donner le résultat : https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+> D’abord, explique-moi les limites d’IEH concernant le modèle, le routage et la vérification dans ce chat. Ensuite, suis le guide du dépôt pour installer IEH, connecter les six postes externes et me donner le résultat de la vérification de chacun : https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
-Dot doit avoir accès au dépôt, à l’espace Linux choisi et à un hôte capable de répertorier et de lancer de vrais agents. Vous n’avez ni commande à saisir ni configuration MCP à faire. Le lancement des agents peut consommer votre quota. [Guide pour Dot (en anglais)](../ieh-connect.en.md) · [中文](../ieh-connect.zh-CN.md)
+Dot doit avoir accès au dépôt, à l’espace Linux choisi et à un hôte capable de répertorier et de lancer de vrais agents. Vous n’avez ni commande à saisir ni configuration MCP à faire. Le lancement des agents peut consommer votre quota. [Avis préalable à l’installation pour Dot (en anglais)](../ieh-connect.en.md#before-install) · [中文](../ieh-connect.zh-CN.md#before-install)
 
 L’hôte connecte d’abord le poste 6. Seul cet agent peut rattacher ses cinq collaborateurs directs. S’il manque une fonction, Dot précise laquelle et indique combien de postes ont été vérifiés. `init` enregistre seulement les paramètres. `external_verified` confirme les six tests externes, pas l’installation d’un module natif ni la présence actuelle des agents.
 

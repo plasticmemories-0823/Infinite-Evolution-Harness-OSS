@@ -1,6 +1,6 @@
 # Get started with IEH
 
-**Using IEH in Dot?** See the [complete user guide in Simplified Chinese](ieh-user-guide.zh-CN.md). On the first successful installation, Dot should explain how to use IEH in the original chat. With permission, it should save the full guide in your Library and attach the same file to the message. If it cannot, it should say which steps are missing and where to read the local copy. Follow the [connection guide](ieh-connect.en.md) for host requirements.
+**Using IEH in Dot?** See the [complete user guide in Simplified Chinese](ieh-user-guide.zh-CN.md). On the first successful installation, Dot should explain how to use IEH in the original chat. With permission, it should save the full guide in your Library and attach the same file to the message. If it cannot, it should say which steps are missing and where to read the local copy. Dot must explain the model and routing limits in the original chat before automatically installing or initializing; see the [pre-install instructions](ieh-connect.en.md#before-install).
 
 The local installer and guide do not dispatch or wake workers or call a model. Request a connection separately if you want to verify the seats. The optional local `ieh-help start` command records a separate onboarding event. It is not needed for this message and is not a delivery receipt.
 
