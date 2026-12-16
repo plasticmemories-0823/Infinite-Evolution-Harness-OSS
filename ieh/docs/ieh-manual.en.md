@@ -4,7 +4,7 @@
 
 The local installer and guide do not dispatch or wake workers or call a model. Request a connection separately if you want to verify the seats. The optional local `ieh-help start` command records a separate onboarding event. It is not needed for this message and is not a delivery receipt.
 
-Infinite Evolution Harness (IEH) is the project formerly called Workbench. It can run as an external tool on a trusted Linux computer. Give the [Infinite Evolution Harness repository link](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) to a Dot that already has repository and computer access, or run the included commands yourself. An external checkout does not register a marketplace plugin, a native `/help`, or automatic state sharing with your original chat.
+Infinite Evolution Harness (IEH) is the project formerly called Workbench. It can run as an external tool on a trusted Linux computer. Give the [Infinite Evolution Harness repository link](https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS) to a Dot that already has repository and computer access and ask it to [explain the model and routing limits in your original chat before installation](ieh-connect.en.md#before-install). The same notice comes before Dot-managed initialization. You can also run the included commands yourself. An external checkout does not register a marketplace plugin, a native `/help`, or automatic state sharing with your original chat.
 
 ## 1. Find the installed commands
 

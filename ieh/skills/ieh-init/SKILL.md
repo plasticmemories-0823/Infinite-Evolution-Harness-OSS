@@ -3,6 +3,14 @@ name: ieh-init
 description: "Install IEH, proactively send first-use instructions and the verified Library manual (IEH 首装说明), connect external IEH seats from the user's repository, verify or resume a real six-seat handoff (安装并接通 IEH、0/6、连接工位), or initialize local model and effort presets (初始化 IEH)."
 ---
 
+## Before any automated installation or initialization
+
+The Dot root must first deliver this notice to the owner in the original private chat:
+
+> Even when you request GPT‑6.3 Astra · Persistent, IEH can only submit a model and reasoning-effort request. It cannot lock the platform’s routing, independently verify the actual route, model or effort, or guarantee against downgrades. Without a trusted platform receipt for the same run, report unconfirmed actual routing, model or effort as unknown.
+
+Follow the [English notice](../../docs/ieh-connect.en.md#before-install) or [中文告知](../../docs/ieh-connect.zh-CN.md#before-install) in the owner's language. An install-only, install-and-connect, preset-only, direct installer, or standalone `prepare` path cannot skip this step. If the notice cannot be delivered, stop before fetching installation files or writing installation or initialization state. A CLI printout or a post-install welcome does not count. The notice is not new authorization. Do not use requested settings or launch or connection confirmations to fill in unknown actual values.
+
 ## Route the user's request
 
 - **Install only or install and connect**: follow the [Dot operator guide](../../docs/ieh-connect.en.md) or [中文手册](../../docs/ieh-connect.zh-CN.md). Do not stop at `init` or ask the user to run commands. Do not launch agents for a bare link, install-only, local-preset or status request.
@@ -12,7 +20,7 @@ description: "Install IEH, proactively send first-use instructions and the verif
 
 ## Installation handoff: root in the original private chat
 
-1. Verify the user-designated source, checkout and root installer as in the [operator guide](../../docs/ieh-connect.en.md), choose a durable private absolute prefix outside the checkout, then run `/usr/bin/python3 -I -B -S install-ieh.py --commit "$TRUSTED_COMMIT" --prefix "$PREFIX"`. Preserve prior choices and any explicit initial overrides. Require `installation: current_verified` and the matching `onboarding` record. A blocked or unknown installation is **not** a welcome trigger.
+1. After delivering the pre-install notice above, verify the user-designated source, checkout and root installer as in the [operator guide](../../docs/ieh-connect.en.md), choose a durable private absolute prefix outside the checkout, then run `/usr/bin/python3 -I -B -S install-ieh.py --commit "$TRUSTED_COMMIT" --prefix "$PREFIX"`. Preserve prior choices and any explicit initial overrides. Require `installation: current_verified` and the matching `onboarding` record. A blocked or unknown installation is **not** a welcome trigger.
 2. **Immediately, even at 0/6, without waiting for a user command,** the authorized Dot root uses the [host handoff](../../docs/ieh-connect.en.md#host-handoff) from that verified release. Use `ieh_onboard_dot.deliver(prefix, host)` with the authenticated host adapter, or its `current/ieh/bin/ieh-onboard-dot` status → next → observe loop with redacted stdin. This is not a background service. The installer cannot send a chat, upload a file or establish a connection. No `start`, seat contact, model, Goal, Training, approval, report schedule or denoise setup is needed for this lesson.
 3. On a **fresh grant only**, use real, permitted host tools: upload only [the full guide](../../docs/ieh-user-guide.zh-CN.md) to this user's private Library, verify the returned version by reading its bytes, then send the exact `body` with that file attached to this same private chat. Re-read the Dot message and file identity. If Library is temporarily unavailable, send only the exact short `body` first; later send only the missing attachment. `sending` is unresolved: reconcile by the original attempt, never blindly retry. `delivered` means skip delivery, not “connected”. Without the required tools/authority, report the specific missing item and relative guide path `current/ieh/docs/ieh-user-guide.zh-CN.md` separately when possible; never disclose the private prefix or claim success from CLI output.
 4. Report the actual external count and any blocker separately. Only continue below when the user **also** requested a connection and host checks permit it. An installation-only request ends here.
@@ -30,7 +38,7 @@ For a separately requested and authorized new Goal, confirm the same six host in
 
 ## Local initialization
 
-Use the installed `bin/ieh --state <private absolute path> init` or supply the path via `IEH_STATE`. On first use, with no override, explicitly request `gpt-6.3-astra` and `persistent` for every new seat. The `persistent` reasoning level does not wake workers automatically or guarantee continuous execution. Do not ask the owner to repeat a choice. Honor an explicit supported effort such as `--effort ultra` on the first call, not after writing the default. A full `--model` and `--effort` pair takes precedence. Reject `--model` alone. If using `--config` or `IEH_CONFIG`, require a complete valid model and effort pair; an effort-only CLI override keeps that model. Reject incompatible pairs without switching or downgrading.
+After delivering the pre-install notice above, use the installed `bin/ieh --state <private absolute path> init` or supply the path via `IEH_STATE`. On first use, with no override, explicitly request `gpt-6.3-astra` and `persistent` for every new seat. The `persistent` reasoning level does not wake workers automatically or guarantee continuous execution. Do not ask the owner to repeat a choice. Honor an explicit supported effort such as `--effort ultra` on the first call, not after writing the default. A full `--model` and `--effort` pair takes precedence. Reject `--model` alone. If using `--config` or `IEH_CONFIG`, require a complete valid model and effort pair; an effort-only CLI override keeps that model. Reject incompatible pairs without switching or downgrading.
 
 Reuse the original scope and its saved selection when no override is supplied. On `init_selection_conflict`, preserve the record and reconcile; do not rebuild or migrate workers, desktop sessions or Training settings. `ieh-help start` remains optional local help and denoise preparation, not first-install delivery or seat initialization.
 

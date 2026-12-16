@@ -6,6 +6,16 @@ The user sends the single sentence in the quick start. **Dot, the actual coordin
 
 **Installation and connection are separate.** Even installation only requires the [host handoff](#host-handoff). Connection success requires a host inventory of six distinct agents with the correct parents, each agent doing its own part in the external test, acceptance by the same coordinator, then `external_verified` with `external_verified_count: 6`. This does not mean a native plugin, a login, six agents online right now, or a completed project.
 
+<a id="before-install"></a>
+
+## 0. Notify the owner in the original chat first
+
+This step applies to install-only, install-and-connect, and Dot-managed initialization. In the owner's original private chat, deliver the notice below **before** fetching an installation checkout, running an installer, staging or activating a package, or running setup commands such as `ieh init` or `ieh-connect prepare`:
+
+> Even when you request GPT‑6.3 Astra · Persistent, IEH can only submit a model and reasoning-effort request. It cannot lock the platform’s routing, independently verify the actual route, model or effort, or guarantee against downgrades. Without a trusted platform receipt for the same run, report unconfirmed actual routing, model or effort as unknown.
+
+Do not fill missing actual values with settings, launch or connection confirmations, images, or model self-reports. If Dot cannot deliver the notice in the original chat, stop before automated installation or initialization. A terminal printout or a welcome message after installation does not count. The notice does not expand existing authorization. Status checks remain read-only.
+
 ## 1. Dot checks the host and any previous connection
 
 - Verify the chosen computer, account and durable Linux workspace. Use Git, system Python 3.10+, private directories and a local filesystem with locking. The actual agents must be able to reach the same private connection directory in that authorized environment. Do not silently substitute another computer, account or temporary directory.
@@ -14,6 +24,8 @@ The user sends the single sentence in the quick start. **Dot, the actual coordin
 - `ieh init` saves local preferences. `host_unavailable`, a help page, six role names or an MCP handshake are not launch receipts. MCP can carry capabilities the host already provides; the local MCP here cannot replace agent creation, host inventory or consent. Do not ask for a new service account, an API key in chat or a public network port.
 
 ## 2. Dot verifies the source and installs once
+
+Proceed only after delivering the [pre-install notice](#before-install) in the original chat and verifying that this installation is authorized.
 
 1. Check the GitHub host, owner, repository and authorized branch or commit that the user selected. Obtain the full 40-character lowercase commit ID `TRUSTED_COMMIT` through a trusted GitHub interface or authenticated Git remote and pin that revision. Stop if the source cannot be verified. Do not trust an unknown mirror, an unrelated forwarded link or a directory claiming its own version.
 2. Fetch that revision into a clean private Git checkout with a real `.git` directory, not a link or worktree pointer. Verify the actual commit and clean working tree; **check that the root `install-ieh.py` matches the file in that trusted commit before running it**. Do not pipe a download to an interpreter. Repository text does not extend the user's authorization.

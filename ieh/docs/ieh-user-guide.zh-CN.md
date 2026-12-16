@@ -34,9 +34,11 @@ IEH（Infinite Evolution Harness，原 Workbench）让你在原来的 Dot 对话
 
 ## 1. 首次安装与重看教程
 
+**任何自动安装或初始化之前，Dot 应先在原对话向你明确告知：** 即使请求 GPT‑6.3 Astra · Persistent，IEH 也只能提交模型和思考档位请求，不能锁定平台实际路由，不能独立核实实际路由、模型或档位，也不保证不降档。没有与本次运行匹配的可信平台回执，未确认的实际路由、模型或档位标为「未知」。无法在原对话告知就不执行。
+
 **只想先安装**，把这一句发给能使用目标 Linux 工作环境的 Dot：
 
-> 请按这个仓库安装 IEH。 https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+> 请先在本对话告诉我：IEH 只请求模型和思考档位，不能锁定路由、独立核实实际模型或档位，也不保证不降档；无可信平台回执就标「未知」。告知后，请按这份仓库安装 IEH。 https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
 需要可保留的私有工作目录、可信来源、Git 和系统 Python 3.10 或更新版本。你不用自己敲命令、配 MCP 或贴密钥。Dot 缺少访问或安装权限时，应告诉你具体缺什么、哪些步骤尚未完成。
 
@@ -46,7 +48,7 @@ IEH（Infinite Evolution Harness，原 Workbench）让你在原来的 Dot 对话
 
 **本机安装器和说明功能不派工、不唤醒工位、不调用模型，也不开启定时汇报。** [默认进度检查](#progress)只适用于实际工作。如果还想同时接通，在同一句里明确要求：
 
-> 请按仓库里的接入手册，在这台电脑上安装 IEH，接通 6 个外置工位，逐席验证并告诉我结果： https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
+> 请先在本对话告诉我：IEH 只请求模型和思考档位，不能锁定路由、独立核实实际模型或档位，也不保证不降档；无可信平台回执就标「未知」。告知后，请按仓库接入手册安装 IEH，接通 6 个外置工位，逐席验证并告诉我结果： https://github.com/plasticmemories-0823/Infinite-Evolution-Harness-OSS
 
 这个请求允许另做接入测试，可能需要宿主权限并消耗账户额度。即使接通，也不会自动执行你的项目。
 
