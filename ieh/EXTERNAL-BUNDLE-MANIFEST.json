@@ -10,8 +10,8 @@
     {
       "mode": "0o644",
       "path": "README.md",
-      "sha256": "06f8fb3f06d22c4a6a8aa4a1db75fdc831338d2c843ac772a2a031cf4f0e8af4",
-      "size": 11957
+      "sha256": "174d7922f4bdfe9b549030e23178e3516e72695eb1507021da591e6c178d0c47",
+      "size": 11817
     },
     {
       "mode": "0o644",
@@ -388,8 +388,8 @@
     {
       "mode": "0o644",
       "path": "config/ieh-system-prompt.md",
-      "sha256": "52fdb6881857800461ef2ef555c88c5fe6f2cec042406000f2a50c15110173e2",
-      "size": 2732
+      "sha256": "250b024deee5d43e77161f653d92d031824f6e3b8a58b36096a19114f1b26155",
+      "size": 3583
     },
     {
       "mode": "0o644",
@@ -412,8 +412,8 @@
     {
       "mode": "0o644",
       "path": "docs/i18n/README.en.md",
-      "sha256": "205c40ebeab154a06eb4796201c24c2522a269303f04f2b5ff05d56e16188914",
-      "size": 21606
+      "sha256": "9ee47a88a80709f0f586f92ae7d16d8e670c31643f7f2775b3f7356089f16a45",
+      "size": 21516
     },
     {
       "mode": "0o644",
@@ -1492,7 +1492,7 @@
     {
       "mode": "0o644",
       "path": "server/ieh_system_prompt.py",
-      "sha256": "4eda0e449039def98ddf1caf9fb056b9ae28b7fdef385b8e05ff5547fd8abe71",
+      "sha256": "9e82396b67c07c68a4ad5d98ed76cc3a6b2b66570784ee41317db92d29efa9c9",
       "size": 529
     },
     {
@@ -2092,8 +2092,8 @@
     {
       "mode": "0o644",
       "path": "tests/test_ieh_system_prompt.py",
-      "sha256": "eaab59fec7c7df9ab05757480d37c7f495aa69a619734dd32f99a404885e5f44",
-      "size": 5294
+      "sha256": "2e06b643c43513db767a3e1828e0f3eb916432b360fee762185d40abc99e1c95",
+      "size": 5822
     },
     {
       "mode": "0o644",

@@ -4,7 +4,7 @@ from ieh_support import IEHError, ROOT, read, sha
 
 
 _PROMPT = ROOT / "config" / "ieh-system-prompt.md"
-_SHA256 = "52fdb6881857800461ef2ef555c88c5fe6f2cec042406000f2a50c15110173e2"
+_SHA256 = "250b024deee5d43e77161f653d92d031824f6e3b8a58b36096a19114f1b26155"
 
 
 def system_prompt_bytes() -> bytes:

@@ -1,9 +1,23 @@
 # Infinite Evolution Harness (IEH)
 
 > [!IMPORTANT]
-> **Before installing: IEH does not lock the actual model or effort.** Even when you request GPT‑6.3 Astra · Persistent, IEH can only submit a model and reasoning-effort request. It cannot lock the platform’s routing, independently verify the actual route, model or effort, or guarantee against downgrades. Without a trusted platform receipt for the same run, report unconfirmed actual routing, model or effort as unknown.
+> **Before installing: The platform routes model requests.** In the maintainer’s testing, the old workaround of using Persistent reasoning to block routing was fixed and no longer works. Do not treat Persistent as a routing lock or as protection against downgrades. IEH only submits a requested model and reasoning effort. Use the platform receipt for the same turn to identify the actual model and route. If no receipt is available, mark the actual model, route or effort as unknown.
 >
 > Before taking any automated installation or initialization action, Dot must tell you these limits in the original chat. If it cannot deliver that notice there, it must stop before making changes.
+
+## Routing warning: evidence of the quality drop
+
+The maintainer documented these three images as evidence of the output quality drop. Images 1 and 2 are outputs from the same tram task and can be compared directly.
+
+| Image 1: Dot after the quality drop | Image 2: Local Codex without the quality drop |
+| --- | --- |
+| ![Image 1: Dot after the quality drop, tram render](../../assets/readme-output-examples/01-dot-tram.webp) | ![Image 2: Local Codex without the quality drop, tram render](../../assets/readme-output-examples/02-codex-local-tram.webp) |
+
+**Image 3: Dot before the quality drop.** Image 3 is a historical comparison from a different task: an earlier Miami coastline scene from Dot.
+
+![Image 3: Dot before the quality drop, Miami coastline render](../../assets/readme-output-examples/03-earlier-dot-miami.webp)
+
+These images record output quality. Use the platform receipt for the same turn to identify the actual model and route. These examples are reproduced with permission and are not included in this repository’s MIT grant.
 
 [简体中文](../../README.md) · **English** · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -24,20 +38,6 @@ After the first successful installation, Dot should explain how to use IEH in th
 Dot needs access to the repository, the target Linux workspace and a host that can list and start real agents. No terminal commands or manual MCP setup are required from you. Starting agents may use your account allowance. [Before-install instructions for Dot](../ieh-connect.en.md#before-install) · [中文](../ieh-connect.zh-CN.md#before-install)
 
 The host connects seat 6 first. Only that instance of 6 can attach its five direct reports. If the host cannot do that, Dot should report the missing capability and the verified count. `init` only saves settings. `external_verified` means the six external checks passed, not that a native plugin was installed or that the agents are online now.
-
-## Output comparisons: images are not routing receipts
-
-**Images 1 and 2: two outputs for the same tram task.** The user reported a possible drop in quality in the Dot output (image 1); its actual route was not verified. The user labeled image 2 “local Codex 6.3.” That label is not a platform receipt. This is not a controlled routing test.
-
-| Image 1 · Dot tram | Image 2 · Local Codex tram |
-| --- | --- |
-| ![Image 1: Dot tram render](../../assets/readme-output-examples/01-dot-tram.webp) | ![Image 2: user-labeled local Codex tram render](../../assets/readme-output-examples/02-codex-local-tram.webp) |
-
-**Images 1 and 3: historical comparison across different tasks.** Image 3 is an earlier Miami scene from Dot, included only as a reference for style and detail. It is not a baseline for the tram task.
-
-![Image 3: an earlier Miami coastline render from Dot](../../assets/readme-output-examples/03-earlier-dot-miami.webp)
-
-Visual differences and third-party similarity scores can inform a comparison of outputs, but neither verifies routing or establishes that a downgrade occurred. These examples are reproduced with permission and are not included in this repository’s MIT grant.
 
 ## Working with Dot
 

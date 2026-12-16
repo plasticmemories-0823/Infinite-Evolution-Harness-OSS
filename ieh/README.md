@@ -1,9 +1,23 @@
 # Infinite Evolution Harness（IEH）
 
 > [!IMPORTANT]
-> **安装前：IEH 不锁定实际模型或档位。** 即使请求 GPT‑6.3 Astra · Persistent，IEH 也只能提交模型和思考档位请求，不能锁定平台实际路由，不能独立核实实际路由、模型或档位，也不保证不降档。没有与本次运行匹配的可信平台回执，未确认的实际路由、模型或档位标为「未知」。
+> **安装前：平台存在模型路由。** 按维护者实测，过去用 Persistent 思考模式挡住路由的方法已经被修复，现已失效。不要再把 Persistent 当作锁定路由或避免降档的措施。IEH 只能提交模型和思考档位请求。实际模型与路由以同一回合的平台回执为准；缺少回执就将实际模型、路由或档位标为「未知」。
 >
 > Dot 必须在任何自动安装或初始化动作之前，先在原对话向本人明确告知上述限制。无法在该对话告知，就不要执行。
+
+## 路由警告：三张降智证据图
+
+维护者将这三张图记录为输出质量下降的证据。图一和图二是同一电车任务的输出，可以直接对照。
+
+| 图一：Dot 降智后 | 图二：Codex 本地未降智 |
+| --- | --- |
+| ![图一：Dot 降智后，电车渲染](assets/readme-output-examples/01-dot-tram.webp) | ![图二：Codex 本地未降智，电车渲染](assets/readme-output-examples/02-codex-local-tram.webp) |
+
+**图三：Dot 降智前。** 图三是不同任务的历史对照，来自更早的 Dot 迈阿密海岸场景。
+
+![图三：Dot 降智前，迈阿密海岸渲染](assets/readme-output-examples/03-earlier-dot-miami.webp)
+
+三张图记录输出质量的差异；实际模型与路由以同一回合的平台回执为准。对照图经授权展示，不包含在本仓库的 MIT 许可授权内。
 
 **简体中文** · [English](docs/i18n/README.en.md) · [日本語](docs/i18n/README.ja.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md)
 
@@ -35,20 +49,6 @@
 [查进度和阶段图](docs/ieh-user-guide.zh-CN.md#progress) · [队列](docs/ieh-user-guide.zh-CN.md#queue) · [重启与断线恢复](docs/ieh-user-guide.zh-CN.md#restart) · [完整使用说明书](docs/ieh-user-guide.zh-CN.md)
 
 **给 Dot：** 先按[安装前告知](docs/ieh-connect.zh-CN.md#before-install) · [English](docs/ieh-connect.en.md#before-install)在原对话通知本人，再按接入手册核验安装，向用户交付教程和完整手册。仅在明确要求接通时，由宿主先接 6 号，再由同一个 6 号接直属 1–5。开始工作后遵循[进度、队列与重启规程](docs/ieh-dot-continuity.zh-CN.md)。
-
-## 输出对照：画面不是模型回执
-
-**图 1 vs 图 2｜同一电车任务的横向对照。** 用户报告图 1 的 Dot 版疑似出现质量下降；其实际路由未核验。图 2 是用户标注为「Codex 本地 6.3」的版本，标注不等于平台回执。这不是受控的路由测试。
-
-| 图 1 · Dot 电车 | 图 2 · Codex 本地电车 |
-| --- | --- |
-| ![图 1：Dot 电车渲染](assets/readme-output-examples/01-dot-tram.webp) | ![图 2：用户标注的 Codex 本地电车渲染](assets/readme-output-examples/02-codex-local-tram.webp) |
-
-**图 1 vs 图 3｜不同任务的历史对照。** 图 3 是更早的 Dot 迈阿密场景，仅供比较风格和细节，不是同题基线。
-
-![图 3：早期 Dot 的迈阿密海岸渲染](assets/readme-output-examples/03-earlier-dot-miami.webp)
-
-画面差异和第三方相似度可以辅助比较内容，不能验证路由，也不能据此断言发生了降档。对照图经授权展示，不包含在本仓库的 MIT 许可授权内。
 
 ## 只看帮助和样例（可选）
 

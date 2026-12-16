@@ -12,7 +12,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT = Path("config/ieh-system-prompt.md")
-EXPECTED = "52fdb6881857800461ef2ef555c88c5fe6f2cec042406000f2a50c15110173e2"
+EXPECTED = "250b024deee5d43e77161f653d92d031824f6e3b8a58b36096a19114f1b26155"
 PROTOCOLS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
 
 
@@ -54,10 +54,22 @@ class SystemPromptTest(unittest.TestCase):
         before = sorted(self.home.rglob("*"))
         proc = self.cli()
         self.assertEqual((proc.returncode, proc.stderr, proc.stdout), (0, b"", self.original))
-        self.assertEqual(len(self.original), 2732)
-        self.assertEqual(self.original.count(b"```text\n"), 5)
+        self.assertEqual(len(self.original), 3583)
+        self.assertEqual(self.original.count(b"```text\n"), 6)
         self.assertTrue(self.original.endswith(b"```"))
         self.assertEqual(sorted(self.home.rglob("*")), before)
+
+    def test_routing_warning_has_direct_image_evidence(self):
+        prompt = self.original.decode("utf-8")
+        for phrase in (
+            "平台存在模型路由。",
+            "过去用 Persistent 思考模式挡住路由的方法已经被修复，现已失效。",
+            "图一：Dot 降智后",
+            "图二：Codex 本地未降智",
+            "图三：Dot 降智前",
+            "实际模型与路由以同一回合的平台回执为准",
+        ):
+            self.assertIn(phrase, prompt)
 
     def test_instructions_across_protocols_without_extra_capabilities(self):
         for ver in (*PROTOCOLS, "unsupported"):
